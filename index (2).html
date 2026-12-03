@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turtingiausias studentas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{
+  --navy:#192D35; --cream:#F7F5EF; --mint:#7FE3C7; --coral:#FF6B6B; --sticky:#FCE38A;
+  --line:#192D35; --shadow:4px 4px 0 #192D35; --muted:#192D35b3;
+  --head:'Space Grotesk',system-ui,sans-serif; --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{color:var(--navy);font:16px/1.5 var(--head);-webkit-text-size-adjust:100%;
+  background-color:var(--cream);
+  background-image:linear-gradient(#192D3514 1px,transparent 1px),linear-gradient(90deg,#192D3514 1px,transparent 1px);
+  background-size:24px 24px}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3,.btn,.opt,.weekday{font-family:var(--head);color:var(--navy)}
+.mono,.amt,.n,.big,.points,.stepper output,.daynum,.code,.chip,.money,input.code,.stat .v{font-family:var(--mono)!important;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:2px solid var(--navy)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;flex:1;min-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;font-size:18px}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.logo{width:34px;height:34px;background:var(--mint);border:2px solid var(--navy);box-shadow:2px 2px 0 var(--navy);display:grid;place-items:center;font-weight:700;flex:none}
+.mini{display:none!important}
+.chip{background:var(--cream);color:var(--navy);border:2px solid var(--navy);padding:4px 10px;font-weight:700;white-space:nowrap;font-size:14px;box-shadow:2px 2px 0 var(--navy)}
+.chip.mint{background:var(--mint)}
+.chip.neg{background:var(--coral)}
+.progress{height:6px;background:var(--cream);border-top:0}
+.progress i{display:block;height:100%;background:var(--mint);border-right:2px solid var(--navy);width:0;transition:width .3s}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:8px 0 12px;letter-spacing:-.5px}
+h2{font-size:22px;margin:0 0 10px;letter-spacing:-.2px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px}
+.muted,.note{color:var(--muted)}
+.note{font-size:13px}
+.card{background:var(--cream);border:2px solid var(--navy);border-radius:2px;padding:18px;box-shadow:var(--shadow)}
+.stack>*+*{margin-top:16px}
+.narrow{max-width:700px;margin:0 auto}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}.day-grid{grid-template-columns:1.4fr 1fr}.builder{grid-template-columns:320px 1fr}}
+.hero{background:var(--navy);color:var(--cream);border:2px solid var(--navy);box-shadow:6px 6px 0 var(--mint);padding:28px 22px;position:relative}
+.hero h1,.hero h2{color:var(--cream)}
+.hero .tag{display:inline-block;background:var(--mint);color:var(--navy);border:2px solid var(--cream);padding:2px 10px;font-size:13px;font-weight:700;font-family:var(--mono)}
+/* fiziniai klavišai */
+.btn,.opt,.seg button,.stepper button,.tip{transition:transform .08s,box-shadow .08s}
+.btn{appearance:none;border:2px solid var(--navy);border-radius:2px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--cream);box-shadow:var(--shadow);min-height:46px}
+.btn.mint{background:var(--mint)}
+.btn.line{background:var(--cream)}
+.btn.big{font-size:18px;padding:13px 22px}
+.btn:hover:not(:disabled),.opt:hover,.seg button:hover,.stepper button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--navy)}
+.btn:active:not(:disabled),.opt:active,.seg button:active,.stepper button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--navy)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+label.field{display:block;margin-bottom:14px}
+label.field span{display:block;font-weight:700;margin-bottom:4px}
+input[type=text],input[type=number],input[type=password],select{width:100%;padding:11px 12px;border-radius:2px;border:2px solid var(--navy);background:#fff;min-height:46px;box-shadow:inset 2px 2px 0 #192D3522}
+input.code{font-size:30px;letter-spacing:10px;text-align:center;font-weight:700}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:2px solid var(--navy);border-radius:2px;background:var(--cream);padding:12px;text-align:left;cursor:pointer;min-height:56px;width:100%;box-shadow:var(--shadow)}
+.opt b{display:block}
+.opt small{opacity:.75;display:block;font-size:13px}
+.opt[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--mint);transform:translate(3px,3px);box-shadow:1px 1px 0 var(--navy)}
+.skill{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px 0;border-bottom:2px dashed #192D3540}
+.skill:last-child{border-bottom:0}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:2px;border:2px solid var(--navy);background:var(--cream);font-size:20px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
+.stepper output{width:34px;text-align:center;font-weight:700;font-size:20px}
+.dots{display:flex;gap:3px;margin-top:5px}
+.dots i{width:12px;height:8px;border:1.5px solid var(--navy);background:var(--cream)}
+.dots i.on{background:var(--mint)}
+.points{font-size:30px;font-weight:700}
+.tip{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--navy);background:var(--sticky);color:var(--navy);font-weight:700;font-size:12px;cursor:help;vertical-align:middle;margin-left:6px;padding:0;line-height:1;box-shadow:2px 2px 0 var(--navy)}
+#tipbox{position:fixed;z-index:20;max-width:300px;background:var(--sticky);color:var(--navy);padding:12px 14px;border:2px solid var(--navy);box-shadow:var(--shadow);font-size:14px;line-height:1.45;display:none;transform:rotate(-1deg)}
+#tipbox a{font-weight:700}
+/* lipnūs lapeliai */
+.day-note{display:flow-root}
+.dn-head{display:contents}
+.day-note .scene{float:right;width:40%;max-width:230px;margin:2px 0 8px 14px;box-shadow:3px 3px 0 var(--navy);transform:rotate(1.2deg)}
+.day-note.wide .scene{max-width:320px}
+.dn-text{font-size:18px}.dn-info{font-size:15px;margin:0}
+@media(max-width:759px){
+  .day-note{padding:14px 14px 12px}
+  .dn-head{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .dn-title{flex:1;min-width:0}
+  .day-note .weekday{font-size:24px}
+  .day-note .date{font-size:12px;margin:2px 0 0}
+  .day-note .scene{float:none;flex:none;width:44%;margin:0}
+  .dn-text{font-size:15.5px;line-height:1.4;margin:0 0 8px}
+  .dn-info{font-size:13.5px;line-height:1.4}
+}
+.scene{margin:0;border:2px solid var(--navy);box-shadow:var(--shadow);background:var(--paper,#F7F5EF);overflow:hidden;line-height:0}.scene-svg{width:100%;height:auto;display:block}
+.sticky{background:var(--sticky);border:2px solid var(--navy);box-shadow:var(--shadow);padding:18px 18px 16px;position:relative;transform:rotate(-1.2deg)}
+.sticky.r{transform:rotate(1.4deg)}
+.sticky:before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:22px;margin-left:-42px;background:#7FE3C7b3;border:1.5px solid #192D3555;transform:rotate(-3deg)}
+.sticky h3{font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+/* avataras */
+.builder{display:grid;gap:18px;grid-template-columns:1fr}
+.avatar-stage{background:var(--cream);border:2px solid var(--navy);box-shadow:var(--shadow);padding:14px;display:flex;justify-content:center;position:sticky;top:70px;z-index:2}
+.avatar-stage svg{width:min(230px,60vw);height:auto;border:2px solid var(--navy);display:block}
+@media(max-width:759px){.avatar-stage svg{width:130px}}
+.seg{display:flex;flex-wrap:wrap;gap:10px}
+.seg button{border:2px solid var(--navy);background:var(--cream);border-radius:2px;padding:7px 12px;cursor:pointer;min-height:42px;box-shadow:3px 3px 0 var(--navy);font-family:var(--head)}
+.sw{width:40px;height:40px;padding:0!important}
+.sw[aria-pressed="true"]{outline:3px solid var(--navy);outline-offset:3px}
+.av-group{padding:12px 0;border-bottom:2px dashed #192D3540}
+.av-group:last-child{border-bottom:0}
+.av-group h3{font-size:15px}
+/* LSP pažymėjimas */
+.lsp{background:var(--cream);border:2px solid var(--navy);box-shadow:var(--shadow);border-radius:6px;overflow:hidden}
+.lsp-head{background:var(--navy);color:var(--cream);padding:8px 12px;font-family:var(--mono);font-size:11px;letter-spacing:1px;display:flex;justify-content:space-between;gap:8px}
+.lsp-head b{color:var(--mint)}
+.lsp-body{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px}
+.photo{width:96px;height:118px;border:2px solid var(--navy);background:var(--mint);overflow:hidden;position:relative}
+.photo svg{width:100%;height:100%;display:block}
+.lsp-f{font-size:11px;font-family:var(--mono);text-transform:uppercase;opacity:.7;margin-top:2px}
+.lsp-v{font-weight:700;line-height:1.2}
+.lsp-skills{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:0 12px 10px;font-size:13px}
+.lsp-skills span{display:flex;justify-content:space-between;border-bottom:1px dashed #192D3550}
+.lsp-skills b{font-family:var(--mono)}
+.barcode{display:flex;align-items:flex-end;gap:10px;padding:8px 12px 10px;border-top:2px solid var(--navy)}
+.bars{height:34px;flex:1;background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 4px,var(--navy) 4px 5px,transparent 5px 8px,var(--navy) 8px 11px,transparent 11px 12px,var(--navy) 12px 13px,transparent 13px 16px)}
+.barcode .mono{font-size:11px}
+.lsp.compact .lsp-body{grid-template-columns:56px 1fr}
+.lsp.compact .photo{width:56px;height:68px}
+.lsp.compact .lsp-skills,.lsp.compact .barcode{display:none}
+.balance-pill{font-family:var(--mono);font-weight:700;font-size:20px;display:inline-block;padding:0 6px;background:var(--mint);border:2px solid var(--navy)}
+.balance-pill.neg{background:var(--coral)}
+/* kasos čekis */
+.receipt-wrap{filter:drop-shadow(2px 0 0 #192D35) drop-shadow(-2px 0 0 #192D35) drop-shadow(0 -2px 0 #192D35) drop-shadow(0 2px 0 #192D35) drop-shadow(4px 4px 0 #192D35);margin-top:20px}
+.receipt{background:#fff;font-family:var(--mono);font-size:13px;padding:16px 16px 30px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.receipt h3{font-family:var(--mono);text-align:center;font-size:14px;letter-spacing:1px;margin:0}
+.receipt .c{text-align:center;opacity:.7;font-size:11px}
+.receipt .ln{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.receipt .ln span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.receipt .sec{margin-top:10px;font-weight:700;border-bottom:1px dashed var(--navy)}
+.receipt hr{border:0;border-top:2px dashed var(--navy);margin:10px 0}
+.receipt .pos{background:var(--mint);padding:0 4px}
+.receipt .neg{color:#c73b3b}
+.receipt .neg.hl{background:var(--coral);color:var(--navy);padding:0 4px}
+.receipt .tot{font-size:16px;font-weight:700}
+.receipt details summary{cursor:pointer;margin-top:10px;text-decoration:underline}
+/* diena */
+.day-grid{display:grid;gap:22px;grid-template-columns:1fr;align-items:start}
+@media(max-width:759px){.day-grid aside .lsp{order:-1}.side{display:flex;flex-direction:column}}
+.weekday{font-size:clamp(28px,5vw,38px);font-weight:700;line-height:1.05}
+.date{font-family:var(--mono);margin-bottom:10px;font-size:14px}
+.side>*+*{margin-top:18px}
+.choices{display:grid;gap:12px;margin-top:6px}
+.choice{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.amt{font-weight:700;white-space:nowrap}
+.amt.plus{background:var(--mint);padding:0 4px;border:1.5px solid var(--navy)}
+.amt.minus{background:var(--coral);padding:0 4px;border:1.5px solid var(--navy)}
+.calc{border:2px dashed var(--navy);padding:10px 12px;font-size:14px;margin-top:12px;background:var(--cream)}
+.result{padding:14px;margin-top:6px;background:var(--mint);border:2px solid var(--navy);box-shadow:var(--shadow)}
+.result.bad{background:var(--coral)}
+.src{font-size:12px;margin-top:14px;opacity:.75}
+.src a{color:inherit}
+.wait{display:flex;gap:14px;align-items:center}
+.spin{width:24px;height:24px;border:3px solid var(--navy);border-top-color:var(--mint);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 4px;border-bottom:2px solid #192D3526;text-align:left;vertical-align:middle}
+th{font-family:var(--mono);font-size:12px;text-transform:uppercase}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:clamp(36px,8vw,58px);font-weight:700;line-height:1}
+.stat{background:var(--cream);border:2px solid var(--navy);box-shadow:var(--shadow);padding:14px}
+.stat .lbl{font-size:13px}
+.stat .v{font-size:22px;font-weight:700}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.bar{height:14px;border:2px solid var(--navy);background:var(--cream)}
+.bar i{display:block;height:100%;background:var(--coral)}
+.friends{display:grid;gap:10px;grid-template-columns:1fr;padding:0;margin:0;list-style:none}
+@media(min-width:640px){.friends{grid-template-columns:1fr 1fr}}
+.friends li{background:var(--cream);border:2px solid var(--navy);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500}
+.av-sm{width:40px;height:40px;background:var(--mint);border:2px solid var(--navy);overflow:hidden;flex:none;display:inline-block;vertical-align:middle}
+.av-sm svg{width:100%;height:100%}
+.ok{font-weight:700;background:var(--mint);padding:0 4px;border:1.5px solid var(--navy);white-space:nowrap}
+.pending{opacity:.7;white-space:nowrap}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sticky);color:var(--navy);border:2px solid var(--navy);box-shadow:var(--shadow);padding:10px 16px;font-size:14px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+/* mokytojas */
+.t-grid{display:grid;gap:22px;grid-template-columns:1fr;align-items:start}
+@media(min-width:900px){.t-grid{grid-template-columns:340px 1fr}}
+.joinbox{text-align:center}
+.joinbox .code{font-size:58px;font-weight:700;letter-spacing:10px;line-height:1;background:var(--mint);border:2px solid var(--navy);display:inline-block;padding:6px 10px 6px 20px}
+#qr{display:flex;justify-content:center;margin:12px 0}
+#qr img,#qr canvas{background:#fff;padding:10px;border:2px solid var(--navy);max-width:100%}
+.daynum{font-size:44px;font-weight:700;line-height:1}
+.meter{height:18px;border:2px solid var(--navy);background:var(--cream);margin:10px 0}
+.meter i{display:block;height:100%;background:var(--mint);transition:width .3s}
+.rank{font-weight:700;width:28px;text-align:center;font-family:var(--mono)}
+.badge{display:inline-block;vertical-align:middle;margin:0 1px;line-height:0}
+.lsp-badges{padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:2px}
+.badge-list{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.badge-list{grid-template-columns:1fr 1fr}}
+.badge-item{display:flex;gap:10px;align-items:center}
+.feed{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #192D3550;font-size:14px}
+.feed:last-child{border-bottom:0}
+.feed-dot{width:28px;height:28px;border-radius:50%;background:var(--sticky);border:2px solid var(--navy);flex:none}
+.bar.mintbar i{background:var(--mint)}
+.rankcard .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #192D3550}
+.pos-h{background:var(--mint);display:inline-block;padding:0 6px;border:2px solid var(--navy)}
+.neg-h{background:var(--coral);display:inline-block;padding:0 6px;border:2px solid var(--navy)}
+@media print{.top,.no-print{display:none!important}body{background:#fff}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">€</span><span class="mini hidden" id="miniAv"></span><span>Turtingiausias studentas<small id="sub">Finansinio raštingumo žaidimas</small></span></div>
+    <span class="chip ghost hidden" id="dayChip"></span>
+    <span class="chip hidden" id="balChip"></span>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</header>
+<main id="app"><p class="muted">Kraunama…</p></main>
+<div id="tipbox" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+window.__showErr = function(msg){ var m=document.getElementById('app'); if(m) m.innerHTML='<div class="card" style="border-color:#FF6B6B"><h2>Nepavyko paleisti žaidimo</h2><p>Nufotografuok šį pranešimą ir parodyk jį Claude:</p><pre style="white-space:pre-wrap;font-family:monospace;font-size:13px">'+String(msg).replace(/</g,'&lt;')+'</pre></div>'; };
+window.addEventListener('error', function(e){ window.__showErr((e.message||'Klaida')+(e.lineno?' (eilutė '+e.lineno+')':'')); });
+window.addEventListener('unhandledrejection', function(e){ window.__showErr('Neapdorota klaida: '+(e.reason&&e.reason.message||e.reason)); });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
+<script>
+/* =========================================================
+   DUOMENYS
+   ========================================================= */
+const START = 500;
+const MAX_POINTS = 40;
+const LAST_DAY = 30;           // balandžio dienų skaičius
+const BSI = 78;                // 2027 m. bazinė socialinė išmoka, €
+
+const SKILLS = [
+  {k:'sport', n:'Sportiškumas', d:'Kiek mėgsti sportuoti ir kokių rezultatų pasieki. Lemia stipendiją už sporto pasiekimus.'},
+  {k:'intel', n:'Intelektas', d:'Kiek esi protingas ir kaip gerai mokaisi. Lemia skatinamąją stipendiją už mokymosi rezultatus.'},
+  {k:'cook',  n:'Maisto gaminimas', d:'Kaip skaniai ir pigiai moki pasigaminti maistą. Lemia maisto išlaidas.'},
+  {k:'social',n:'Visuomeniškumas', d:'Kiek esi visuomeniškai aktyvus ir kiek savanoriauji. Lemia stipendiją už visuomeninę veiklą.'},
+  {k:'work',  n:'Darbštumas', d:'Kaip gerai ir kiek daug dirbi. Lemia atlyginimą ir papildomus uždarbius.'},
+  {k:'hands', n:'„Auksinės rankos“', d:'Kaip gerai moki atlikti buities darbus: įsukti lemputę, pataisyti automobilį ir pan. Padeda sutaupyti namuose ir taisant daiktus.'}
+];
+const PAIRS = [
+  {k:'support', a:['parents','Išlaikomas tėvų','Pinigų gauni iš tėvų'], b:['job','Turi darbą','Dirbi 0,5 etato']},
+  {k:'transport', a:['car','Turi automobilį','Važinėji savo automobiliu'], b:['public','Naudoji viešąjį transportą','Autobusai, troleibusai']},
+  {k:'uni', a:['volunteer','Savanoriauji universitete','Didžiausiame Lietuvos universitete'], b:['sport','Sportuoji universitete','Atstovauji universiteto komandai']},
+  {k:'home', a:['parents','Gyveni su tėvais','Nemoki nuomos'], b:['flat','Gyveni nuomojamame bute','Kambarys bute su draugais']}
+];
+const INCOME = [['tevai','Tėvai'],['darbas','Darbas'],['stipendija','Stipendija'],['kitos','Kitos pajamos']];
+const EXPENSE = [['maistas','Maistas'],['namai','Namai'],['sportas','Sportas'],['transportas','Transportas'],['rubai','Drabužiai'],['pramogos','Pramogos'],['sveikata','Sveikata'],['nenumatytos','Nenumatytos']];
+const CAT_NAME = Object.fromEntries([...INCOME,...EXPENSE,['taupymas','Taupymas']]);
+
+/* Šaltiniai, kuriais remiamasi kainomis */
+const SRC = {
+  artea:{t:'Artea banko duomenys, 15min.lt, 2026-08', u:'https:\/\/www.15min.lt/verslas/naujiena/finansai/studentu-finansai-bustas-maistas-ir-nuolaidos-ka-verta-zinoti-pries-pradedant-studiju-metus-662-2745830'},
+  nuoma:{t:'Vilniaus nuomos skelbimų apžvalga, svarbuzinoti.lt, 2026-08', u:'https:\/\/www.svarbuzinoti.lt/vilniaus-nuomos-sprintas-prasidejo-uz-300-euru-studentai-gauna-kambari-uz-600-jau-renkasi-tarp-vietos-ir-komforto/'},
+  bsi:{t:'2027 m. BSI – 78 € (Vyriausybės patvirtinta, suvalkietis.lt, 2026-10)', u:'https:\/\/www.suvalkietis.lt/2026/10/17/vyriausybe-patvirtino-kitais-metais-augs-ivairios-ismokos/'},
+  vu:{t:'Vilniaus universiteto stipendijų nuostatai (2025 m. redakcija)', u:'https:\/\/www.vu.lt/site_files/Reguliaminas/Vilniausuniversitetostipendiju%CC%A8nuostatai2020-07-20.pdf'},
+  vutf:{t:'VU stipendijos ir finansinė parama', u:'https:\/\/www.tf.vu.lt/studentams/jusu-galimybes/stipendijos-ir-finansine-parama/'},
+  judu:{t:'„Judu“ – bilietų rūšys ir kainos (30 d. bilietas 38 €, studentams 7,60 €)', u:'https:\/\/judu.lt/en/for-public-transport-passengers/ticket-types-and-prices/'},
+  numbeo:{t:'Numbeo, Vilniaus kainos, 2026-11', u:'https:\/\/www.numbeo.com/cost-of-living/in/Vilnius'},
+  heat:{t:'LRT: šildymo sąskaitos Vilniuje, 2026-02', u:'https:\/\/www.lrt.lt/ru/novosti/17/2835145/'},
+  fuel:{t:'LRT: degalų kainos (benzinas 1,77 €/l), 2026-11', u:'https:\/\/www.lrt.lt/naujienos/eismas/7/3117169/'},
+  kirp:{t:'paslaugos.lt: vyrų kirpimas Vilniuje, 2026', u:'https:\/\/paslaugos.lt/kirpejai/vyru-kirpimas/vilniuje'},
+  ekr:{t:'paslaugos.lt: telefono ekrano keitimas Vilniuje, 2026', u:'https:\/\/paslaugos.lt/telefono-ekrano-keitimas/vilniuje'},
+  train:{t:'LRT: traukinio bilietai Vilnius–Kaunas 5–10 €, 50 % nuolaida, 2026', u:'https:\/\/www.lrt.lt/en/news-in-english/19/3077076/'},
+  mma:{t:'SADM: MMA 2027 m. – 1245 € (į rankas ~902 €), MVA 7,61 €', u:'https:\/\/socmin.lrv.lt/en/news/minimum-monthly-wage-to-increase-in-2027-a3P'},
+  isic:{t:'ISIC.lt: studentų pajamos ir tėvų parama (SEB apklausa)', u:'https:\/\/www.isic.lt/studentiskas-gyvenimas-siandien-ir-pries-15-20-metu-kas-nepasikeite-2/'},
+  judustud:{t:'„Judu“ – informacija studentams', u:'https:\/\/judu.lt/en/naudinga-informacija-studentams'}
+};
+
+/* Kainos (€). Kur šaltinis nurodytas – vidurkis ar tipinė kaina iš jo */
+const P = {
+  food2wFlat:{v:110}, food2wHome:{v:55},       // Artea: 18–24 m. ~240 €/mėn. maistui namuose
+  rentRoom:{v:300},                            // kambarys bute Vilniuje 250–360 €
+  utilities:{v:40},                            // šildymas mažam butui ~35 € sausį + elektra, tavo dalis
+  lunch:{v:14},                                // pietūs nebrangiame restorane (Numbeo)
+  ticket30:{v:7.6},                            // „Judu“ 30 d. bilietas studentams
+  carTrip:{v:3},
+  phone:{v:13},                                // mobilusis planas 10 GB+ (Numbeo)
+  taxi:{v:10},                                 // 3 € + ~1,40 €/km × 5 km (Numbeo)
+  gym:{v:46},                                  // sporto klubo abonementas (Numbeo)
+  party:{v:30},                                // Artea: ~110 €/mėn. kavinėms ir restoranams
+  cinema:{v:9},                                // kino bilietas (Numbeo)
+  snacks:{v:5},
+  coffee:{v:3.4},                              // kapučino (Numbeo)
+  canteen:{v:8},                               // greito maisto pietūs (Numbeo)
+  fuel:{v:62},                                 // 35 l × 1,77 €/l (LRT)
+  carRepair:{v:150},
+  clothes:{v:86},                              // džinsai (Numbeo)
+  haircut:{v:14},                              // vyrų kirpimas Vilniuje (paslaugos.lt)
+  screen:{v:79},                               // telefono ekrano keitimas (paslaugos.lt)
+  pizzaHour:{v:12},
+  medicine:{v:[10,30,50]},
+  train:{v:4},                                 // Vilnius–Kaunas 5–10 €, su 50 % nuolaida
+  hygiene:{v:15},
+  salary:{v:451},                              // 0,5 × MMA 2027 į rankas (902 €)
+  parents:{v:300},                             // SEB apklausa: tėvų parama iki ~300 €
+  hourly:{v:5.5}                               // MVA 2027 7,61 € bruto ≈ 5,5 € į rankas
+};
+const pv = k => P[k].v;
+
+const DAYS_LT = ['Sekmadienis','Pirmadienis','Antradienis','Trečiadienis','Ketvirtadienis','Penktadienis','Šeštadienis'];
+const weekday = d => DAYS_LT[new Date(2027,3,d).getDay()];
+
+const eur = v => { v = Math.abs(v)<0.005?0:Math.round(v*100)/100; return v.toLocaleString('lt-LT',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+' €'; };
+const bsi = n => `${n} BSI (${eur(n*BSI)})`;
+const E = (cat, amt, note) => ({cat, amt:Math.round(amt*100)/100, note});
+const opt = (label, entries, calc, extra) => Object.assign({label, entries:(entries||[]).filter(e=>e&&e.amt!==0), calc}, extra||{});
+
+function foodEvent(d, text){
+  return {d, text, src:['artea'],
+    info:()=>`Gyveni su tėvais – ${eur(pv('food2wHome'))}, gyveni atskirai – ${eur(pv('food2wFlat'))}<br>Akcijinės prekės nuolaidų parduotuvėje – 20 % pigiau<br>Gatavas maistas ir maisto pristatymas – 60 % brangiau`,
+    skill:'Maisto gaminimas <4 – apsipirkimas brangsta 50 %.<br>Maisto gaminimas >7 – apsipirkimas pinga 50 %.<br>Gatavo maisto kainai sugebėjimai įtakos neturi.',
+    cat:['Išlaidos','Išlaidų kategorija – maistas'],
+    options(s){
+      const base = s.choices.home==='parents'?pv('food2wHome'):pv('food2wFlat'), ck=s.skills.cook;
+      const m = ck<4?1.5:ck>7?0.5:1;
+      const c = ck<4?`Maisto gaminimas ${ck} (<4) → +50 %.`:ck>7?`Maisto gaminimas ${ck} (>7) → −50 %.`:`Maisto gaminimas ${ck} – suma nesikeičia.`;
+      return [opt('Apsipirkti prekybos centre', [E('maistas',-base*m,'Maisto atsargos 2 savaitėms')], c),
+        opt('Pirkti akcijines prekes', [E('maistas',-base*m*0.8,'Akcijinės maisto prekės')], c+' Akcijos −20 %.'),
+        opt('Valgyti gatavą maistą', [E('maistas',-base*1.6,'Gatavas maistas ir pristatymas')], 'Patogu, bet 60 % brangiau.')];
+    }};
+}
+
+/* 30 balandžio dienų. d – mėnesio diena */
+const EVENTS = [
+  foodEvent(1,'Mėnesio pradžia. Pastebi, kad šaldytuve nėra maisto, todėl reikia pasipildyti atsargas 2 savaitėms į priekį.'),
+  {d:2, text:'Draugas (-ė) pasikviečia kartu senamiestyje papietauti.', src:['numbeo','judu'],
+   info:()=>`Atsisakyti – 0 €<br>Sutikti – ${eur(pv('lunch'))} pietums<br>Pasiūlyti tik kavos – ${eur(pv('coffee'))}<br>Kelionė: automobiliu ${eur(pv('carTrip'))} arba studentiškas 30 dienų viešojo transporto bilietas ${eur(pv('ticket30'))} – tada visą mėnesį nereikės daugiau mokėti už keliones.`,
+   skill:'Pramogai sugebėjimų panaudojimo neprireiks.', cat:['Išlaidos','Išlaidų kategorija – pramogos, transportas'],
+   options(s){ const car=s.choices.transport==='car';
+     const tr = car?E('transportas',-pv('carTrip'),'Kelionė automobiliu'):E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas');
+     return [opt('Atsisakyti',[]), opt('Sutikti pietauti',[E('pramogos',-pv('lunch'),'Pietūs su draugu'), tr]), opt('Pasiūlyti tik kavos',[E('pramogos',-pv('coffee'),'Kava su draugu'), tr])]; }},
+  {d:3, text:'Atėjo laikas susimokėti nuomos mokestį ir komunalinius mokesčius.', src:['nuoma','heat'],
+   info:()=>`Kambario nuoma – ${eur(pv('rentRoom'))}, komunaliniai (tavo dalis) – ${eur(pv('utilities'))}<br>Taupiai šildyti ir naudoti elektrą – komunaliniai 30 % pigesni<br>Sumokėti pavėluotai – 10 % delspinigiai<br>Gyveni su tėvais – gali prisidėti prie šeimos išlaidų`,
+   skill:'„Auksinės rankos“ >5 – patys susitvarkote smulkius gedimus, šeimininkas nuomą sumažina 10 %.', cat:['Išlaidos','Išlaidų kategorija – namai'],
+   options(s){
+     if(s.choices.home==='parents') return [opt('Nieko nemokėti',[],'Gyveni su tėvais.'), opt('Prisidėti prie komunalinių',[E('namai',-20,'Prisidėjimas prie komunalinių')]), opt('Nupirkti šeimai produktų',[E('namai',-15,'Produktai šeimai')])];
+     const r=pv('rentRoom'), rr = s.skills.hands>5? r*0.9 : r, u=pv('utilities');
+     const c = s.skills.hands>5?`„Auksinės rankos“ ${s.skills.hands} (>5) → nuoma ${eur(rr)} vietoj ${eur(r)}.`:`„Auksinės rankos“ ${s.skills.hands} – mokėsi visą nuomą.`;
+     return [opt('Sumokėti laiku',[E('namai',-rr,'Kambario nuoma'),E('namai',-u,'Komunaliniai mokesčiai')], c),
+       opt('Taupyti šildymą ir elektrą',[E('namai',-rr,'Kambario nuoma'),E('namai',-u*0.7,'Komunaliniai (taupiai)')], c+' Komunaliniai −30 %, bet bute vėsiau.'),
+       opt('Sumokėti pavėluotai',[E('namai',-rr*1.1,'Nuoma su delspinigiais'),E('namai',-u*1.1,'Komunaliniai su delspinigiais')], c+' Delspinigiai +10 %.')];
+   }},
+  {d:4, text:'Ramus sekmadienis. Ką valgysi pietums?', src:['train'],
+   info:()=>`Pasigaminti namuose – 0 € (produktų jau turi)<br>Užsisakyti picą į namus – ${eur(pv('pizzaHour')+4)}<br>Važiuoti pietauti pas tėvus – ${eur(pv('train'))} kelionei (jei gyveni su tėvais – 0 €)`,
+   skill:'Maisto gaminimas <4 – gaminant namuose prisvyla ir tenka dokupti produktų už 5 €.', cat:['Išlaidos','Išlaidų kategorija – maistas, transportas'],
+   options(s){
+     const home = s.skills.cook<4?5:0, atHome = s.choices.home==='parents';
+     return [opt('Pasigaminti namuose',[E('maistas',-home,'Papildomi produktai')], home?`Maisto gaminimas ${s.skills.cook} (<4) → +5 €.`:'Pasigamini iš turimų produktų.'),
+       opt('Užsisakyti picą',[E('maistas',-(pv('pizzaHour')+4),'Pica su pristatymu')]),
+       opt('Pietūs pas tėvus',[E('transportas',atHome?0:-pv('train'),'Kelionė pas tėvus')], atHome?'Gyveni su tėvais – kelionė nieko nekainuoja.':'Su studento nuolaida.')];
+   }},
+  {d:5, text:'Atėjo sąskaita už mobilųjį ryšį. Gali keisti planą.', src:['numbeo'],
+   info:()=>`Dabartinis planas su 10 GB+ interneto – ${eur(pv('phone'))}<br>Pigesnis planas su 3 GB – 7 €<br>Tik skambučiai, internetas per Wi-Fi – 4 €`,
+   skill:'Sugebėjimai sąskaitos nesumažins.', cat:['Išlaidos','Išlaidų kategorija – namai'],
+   options(){ return [opt('Palikti dabartinį planą',[E('namai',-pv('phone'),'Mobilusis ryšys')]), opt('Pereiti į pigesnį planą',[E('namai',-7,'Pigesnis mobiliojo ryšio planas')]), opt('Tik skambučiai ir Wi-Fi',[E('namai',-4,'Mobilusis ryšys be interneto')])]; }},
+  {d:6, text:'Pramiegojai paskaitas ir pastebėjai, kad viešuoju transportu atvažiuoti jau nespėsi.', src:['numbeo'],
+   info:()=>`Pavežėjas (taksi) – ${eur(pv('taxi'))}<br>Elektrinis paspirtukas – 3 €<br>Praleisti paskaitą – 0 €<br>Jei turi automobilį – važiuoji juo už 0 €`,
+   skill:'Joks sugebėjimas efektyviau ir trumpiau miegoti nepadės.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
+   options(s){ const car=s.choices.transport==='car';
+     return [car?opt('Važiuoti savo automobiliu',[],'Turi automobilį – papildomai nemoki.'):opt('Kviesti pavežėją',[E('transportas',-pv('taxi'),'Pavežėjo paslauga')]),
+       opt('Važiuoti paspirtuku',[E('transportas',-3,'Elektrinis paspirtukas')]), opt('Praleisti paskaitą',[], 'Pinigų nekainuoja, bet teks pačiam pasivyti medžiagą.')]; }},
+  {d:7, text:'Nusprendei rūpintis savo forma. Kaip sportuosi šį mėnesį?', src:['numbeo'],
+   info:()=>`Sporto klubo mėnesio abonementas – ${eur(pv('gym'))}<br>Du vienkartiniai apsilankymai – 16 €<br>Bėgioti lauke – 0 €<br>Universiteto komandos treniruotės – 0 € (tik sportuojantiems universitete)`,
+   skill:'Sportiškumas >7 – kartu su universiteto komanda treniruojiesi ir sporto klube, todėl abonementas tau kainuoja perpus pigiau.', cat:['Išlaidos','Išlaidų kategorija – sportas'],
+   options(s){
+     const gym = s.skills.sport>7? pv('gym')/2 : pv('gym');
+     const o=[opt('Sporto klubo abonementas',[E('sportas',-gym,'Sporto klubas')], s.skills.sport>7?`Sportiškumas ${s.skills.sport} (>7) → ${eur(gym)}.`:''),
+       opt('Du vienkartiniai apsilankymai',[E('sportas',-16,'Vienkartiniai apsilankymai')]), opt('Bėgioti lauke',[], 'Nemokama.')];
+     if(s.choices.uni==='sport') o.unshift(opt('Universiteto komandos treniruotės',[], 'Sportuoji universitete – treniruotės nemokamos.'));
+     return o;
+   }},
+  {d:8, text:'Ketvirtadienis – mažasis penktadienis, o ką tik išlaikytą koliokviumą reikia atšvęsti.', src:['artea'],
+   info:()=>`Švęsti mieste – ${eur(pv('party'))}<br>Švęsti namuose su draugais – 10 €<br>Nedalyvauti – 0 €`,
+   skill:'Joks žaidimo sugebėjimas mažiau pinigų išleisti nepadės.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(){ return [opt('Švęsti mieste',[E('pramogos',-pv('party'),'Koliokviumo šventė')]), opt('Švęsti namuose',[E('pramogos',-10,'Šventė namuose')]), opt('Nedalyvauti',[])]; }},
+  {d:9, text:'Universitetas skiria vienkartinę stipendiją už sporto pasiekimus (pagal universiteto nuostatus – nuo 2 iki 15 BSI).', src:['vu','bsi'],
+   info:'Stipendiją gauna tik tie, kurie sportuoja universitete.',
+   skill:()=>`Sportiškumas <5 – ${bsi(2)}.<br>Sportiškumas 5–7 – ${bsi(4)}.<br>Sportiškumas >7 – ${bsi(10)}.`, cat:['Pajamos','Pajamų kategorija – stipendija'],
+   options(s){
+     if(s.choices.uni!=='sport') return [opt('Nesportuoju universitete',[],'Ši stipendija skiriama tik sportuojantiems universitete.')];
+     const sp=s.skills.sport, n = sp<5?2:sp>7?10:4;
+     return [opt('Gauti stipendiją',[E('stipendija',n*BSI,'Stipendija už sporto pasiekimus')], `Sportiškumas ${sp} → ${bsi(n)}.`)];
+   }},
+  {d:10, text:'Šeštadienio vakaras. Kursiokai kviečia į kiną.', src:['numbeo'],
+   info:()=>`Kino bilietas – ${eur(pv('cinema'))}<br>Bilietas ir užkandžiai – ${eur(pv('cinema')+pv('snacks'))}<br>Likti namuose – 0 €`,
+   skill:'Sugebėjimai kino bilieto kainai įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(){ return [opt('Tik bilietas',[E('pramogos',-pv('cinema'),'Kinas')]), opt('Bilietas ir užkandžiai',[E('pramogos',-(pv('cinema')+pv('snacks')),'Kinas ir užkandžiai')]), opt('Likti namuose',[])]; }},
+  {d:11, text:'Ruošiesi atsiskaitymui. Kur mokysiesi?', src:['numbeo'],
+   info:()=>`Kavinėje: kava ir užkandis – ${eur(pv('coffee')*2)}<br>Su draugais, užsisakant picą – 8 €<br>Bibliotekoje – 0 €`,
+   skill:'Intelektas >7 – susikaupi greitai, todėl kavinėje užtenka vienos kavos.', cat:['Išlaidos','Išlaidų kategorija – maistas'],
+   options(s){ const v = s.skills.intel>7?pv('coffee'):pv('coffee')*2;
+     return [opt('Mokytis kavinėje',[E('maistas',-v,'Kava mokantis')], s.skills.intel>7?`Intelektas ${s.skills.intel} (>7) → tik viena kava.`:''), opt('Mokytis su draugais',[E('maistas',-8,'Pica mokantis')]), opt('Mokytis bibliotekoje',[])]; }},
+  {d:12, text:'Paskelbta, kad už gerus mokymosi rezultatus skiriama skatinamoji stipendija. Pagal universiteto nuostatus ji sudaro 11 BSI per semestrą, žaidime gauni jos vieno mėnesio dalį (semestras – 5 mėnesiai).', src:['vu','bsi'],
+   info:()=>`Didžiausią intelektą klasėje pasirinkęs (-usi) žaidėjas gauna 11 BSI ÷ 5 = ${eur(11*BSI/5)}. Jei tokių keli, gauna visi.`,
+   skill:()=>`Intelektas >8 (bet ne didžiausias klasėje) – ${bsi(1)}.`, cat:['Pajamos','Pajamų kategorija – stipendija'],
+   options(s){
+     const i=s.skills.intel, top = s.maxIntel>0 && i>=s.maxIntel;
+     if(top) return [opt('Gauti didžiausią stipendiją',[E('stipendija',11*BSI/5,'Skatinamoji stipendija')], `Tavo intelektas ${i} – didžiausias klasėje.`)];
+     if(i>8) return [opt('Gauti stipendiją',[E('stipendija',BSI,'Skatinamoji stipendija')], `Intelektas ${i} (>8), bet klasėje didžiausias – ${s.maxIntel}. Gauni ${bsi(1)}.`)];
+     return [opt('Stipendijos negaunu',[], `Intelektas ${i}. Didžiausias klasėje – ${s.maxIntel||'?'}.`)];
+   }},
+  {d:13, text:'Pastebėjai, kad degalai automobilyje eina į pabaigą.', src:['fuel'],
+   info:()=>`Pilnas bakas – ${eur(pv('fuel'))}<br>Pusė bako – ${eur(pv('fuel')/2)}<br>Palikti automobilį ir važinėti viešuoju transportu – ${eur(pv('ticket30'))} už studentišką 30 dienų bilietą<br>Jei automobilio neturi: viešasis transportas, miesto dviratis (10 €) arba pėsčiomis`,
+   skill:'Jokie žaidimo sugebėjimai nepadės sumažinti kuro sąnaudų.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
+   options(s){ if(s.choices.transport!=='car'){ const t=s.hasTicket?0:pv('ticket30');
+       return [opt('Važinėti viešuoju transportu',[E('transportas',-t,'Studentiškas 30 d. bilietas')], t?'Bilieto dar neturi – perki 30 dienų bilietą.':'30 dienų bilietą jau turi.'), opt('Miesto dviračio abonementas',[E('transportas',-10,'Miesto dviratis')]), opt('Vaikščioti pėsčiomis',[], 'Nemokama, bet į paskaitas eini 40 min.')]; }
+     return [opt('Pilnas bakas',[E('transportas',-pv('fuel'),'Degalai')]), opt('Pusė bako',[E('transportas',-pv('fuel')/2,'Degalai (pusė bako)')]), opt('Važinėti viešuoju transportu',[E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas')])]; }},
+  {d:14, text:'Pietų pertrauka universitete. Kur pietausi?', src:['numbeo'],
+   info:()=>`Greito maisto pietūs – ${eur(pv('canteen'))}<br>Atsinešti iš namų – 2 €<br>Praleisti pietus – 0 €`,
+   skill:'Maisto gaminimas >7 – atsineštas maistas kainuoja tik 1 €.', cat:['Išlaidos','Išlaidų kategorija – maistas'],
+   options(s){ const own = s.skills.cook>7?1:2;
+     return [opt('Greito maisto pietūs',[E('maistas',-pv('canteen'),'Pietūs mieste')]), opt('Atsinešti iš namų',[E('maistas',-own,'Pietūs iš namų')], s.skills.cook>7?`Maisto gaminimas ${s.skills.cook} (>7) → 1 €.`:''), opt('Praleisti pietus',[], 'Sutaupei, bet visą popietę skauda galvą.')]; }},
+  {d:15, text:'Išlaidos automobiliui nesibaigia – netikėtai reikia keisti purkštukus.', src:['judu'],
+   info:()=>`Remontas servise – ${eur(pv('carRepair'))}<br>Pas pažįstamą meistrą – 30 % pigiau<br>Atidėti remontą ir važinėti viešuoju transportu – ${eur(pv('ticket30'))}<br>Jei automobilio neturi – suplyšo kuprinė: taisykla 10 €, nauja 35 € arba susitaisyti pačiam`,
+   skill:'„Auksinės rankos“ <5 – išlaidos padidėja 20 %.<br>„Auksinės rankos“ >7 – dalį darbų atlieki pats, išlaidos sumažėja 60 %.', cat:['Išlaidos','Išlaidų kategorija – nenumatytos'],
+   options(s){
+     if(s.choices.transport!=='car'){ const fix=s.skills.hands>5?0:3;
+       return [opt('Kuprinė – į taisyklą',[E('nenumatytos',-10,'Kuprinės taisymas')], 'Automobilio neturi, bet suplyšo kuprinės užtrauktukas.'), opt('Pirkti naują kuprinę',[E('nenumatytos',-35,'Nauja kuprinė')]), opt('Susitaisyti pačiam',[E('nenumatytos',-fix,'Naujas užtrauktukas')], fix?'':`„Auksinės rankos“ ${s.skills.hands} (>5) → 0 €.`)]; }
+     const h=s.skills.hands, b=pv('carRepair'), m = h<5?1.2:h>7?0.4:1;
+     const c = h<5?`„Auksinės rankos“ ${h} (<5) → +20 %.`:h>7?`„Auksinės rankos“ ${h} (>7) → −60 %.`:`„Auksinės rankos“ ${h} – kaina nesikeičia.`;
+     return [opt('Remontuoti servise',[E('nenumatytos',-b*m,'Automobilio remontas')],c), opt('Pas pažįstamą meistrą',[E('nenumatytos',-b*m*0.7,'Remontas pas meistrą')],c+' Meistras −30 %.'), opt('Atidėti remontą',[E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas')],'Automobilis stovi, važinėji viešuoju transportu.')];
+   }},
+  {d:16, text:'Dalyvauji kaip veiklos vedėjas Pavasario festivalyje, o po renginio su dalyviais norite atšvęsti renginio pabaigą.', src:['numbeo'],
+   info:()=>`Pavakarieniauti – ${eur(pv('lunch')+8)}<br>Užsukti tik kavos – ${eur(pv('coffee'))}<br>Niekur nevykti – 0 €`,
+   skill:'Visuomeniškumas 10 – universitetas sumoka už vakarienę.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(s){ const free=s.skills.social===10;
+     return [opt('Pavakarieniauti',[E('pramogos',free?0:-(pv('lunch')+8),'Vakarienė po festivalio')], free?'Visuomeniškumas 10 → už vakarienę sumoka universitetas.':''), opt('Užsukti tik kavos',[E('pramogos',-pv('coffee'),'Kava po festivalio')]), opt('Niekur nevykti',[])]; }},
+  {d:17, text:'Laikas atsinaujinti spintą: kelnės baigia suplyšti, o marškinėliai ties pažastimis jau seniai pakeitę spalvą iš baltos į geltoną.', src:['numbeo'],
+   info:()=>`Nauji džinsai ir marškinėliai – ${eur(pv('clothes'))}<br>Dėvėtų drabužių parduotuvė – ${eur(Math.round(pv('clothes')*0.4))}<br>Susilopyti senus – 5 € (siūlai ir lopai)`,
+   skill:'„Auksinės rankos“ >5 – susilopai turimomis priemonėmis nemokamai.', cat:['Išlaidos','Išlaidų kategorija – drabužiai'],
+   options(s){ const fix = s.skills.hands>5?0:5;
+     return [opt('Pirkti naujus',[E('rubai',-pv('clothes'),'Nauji drabužiai')]), opt('Pirkti dėvėtus',[E('rubai',-Math.round(pv('clothes')*0.4),'Dėvėti drabužiai')]), opt('Susilopyti senus',[E('rubai',-fix,'Siūlai ir lopai')], fix?'':`„Auksinės rankos“ ${s.skills.hands} (>5) → 0 €.`)]; }},
+  {d:18, text:'Plaukai užaugo. Ką darysi?', src:['kirp'],
+   info:()=>`Kirpykla – ${eur(pv('haircut'))}<br>Kirpėjų mokykla (kerpa mokiniai) – 7 €<br>Neiti į kirpyklą – 0 €`,
+   skill:'„Auksinės rankos“ >7 – gali nusikirpti pats (-i) nemokamai.', cat:['Išlaidos','Išlaidų kategorija – sveikata (higiena)'],
+   options(s){ const o=[opt('Eiti į kirpyklą',[E('sveikata',-pv('haircut'),'Kirpykla')]), opt('Kirpėjų mokykla',[E('sveikata',-7,'Kirpimas kirpėjų mokykloje')]), opt('Neiti į kirpyklą',[], 'Plaukai paauga dar mėnesį.')];
+     if(s.skills.hands>7) o.splice(2,0,opt('Nusikirpti pačiam',[],`„Auksinės rankos“ ${s.skills.hands} (>7) → 0 €.`)); return o; }},
+  {d:19, text:'Algadienis! Dirbdamas (-a) 0,5 etato užsidirbai atlyginimą. Studentai, kurie pasirinko, kad nedirba, gauna pinigų iš tėvų.', src:['mma','isic'],
+   info:'<b>Kiek pinigų atsidėsi taupyti?</b>',
+   skill:'Darbštumas 7 – +10 %, 8 – +25 %, 9 – +40 %, 10 – +50 % didesnis atlyginimas.', cat:['Pajamos / taupymas','Pajamų kategorija – darbas / tėvai<br>Kategorija – taupymas'],
+   savings:true,
+   options(s){
+     if(s.choices.support==='parents') return [opt('Gauti pinigų iš tėvų',[E('tevai',pv('parents'),'Tėvų parama')], `Tėvai perveda ${eur(pv('parents'))}.`)];
+     const w=s.skills.work, b={7:.1,8:.25,9:.4,10:.5}[w]||0, v=pv('salary')*(1+b);
+     return [opt('Gauti atlyginimą',[E('darbas',v,'Atlyginimas (į rankas)')], b?`Darbštumas ${w} → +${b*100} % = ${eur(v)}.`:`Darbštumas ${w} – atlyginimas ${eur(v)}.`)];
+   }},
+  foodEvent(20,'Šaldytuve vėl tuščia, todėl reikia pasipildyti atsargas 2 savaitėms į priekį.'),
+  {d:21, text:'Telefonas iškrito iš rankų ir sudužo ekranas.', src:['ekr'],
+   info:()=>`Originalus ekranas servise – ${eur(pv('screen'))}<br>Pigesnis neoriginalus ekranas – 20 €<br>Naudotis sudužusiu – 0 €`,
+   skill:'„Auksinės rankos“ >7 – originalų ekraną pakeiti pats už 40 % kainos.', cat:['Išlaidos','Išlaidų kategorija – nenumatytos'],
+   options(s){ const v = s.skills.hands>7? pv('screen')*0.4 : pv('screen');
+     return [opt('Originalus ekranas',[E('nenumatytos',-v,'Telefono ekranas')], s.skills.hands>7?`„Auksinės rankos“ ${s.skills.hands} (>7) → ${eur(v)}.`:''), opt('Neoriginalus ekranas',[E('nenumatytos',-20,'Neoriginalus ekranas')], 'Pigiau, bet spalvos blankesnės.'), opt('Naudotis sudužusiu',[], 'Šįkart sutaupei, bet ekranas lieka sudužęs.')]; }},
+  {d:22, text:'Universitetas skiria stipendiją už visuomeninę veiklą (pagal nuostatus – nuo 2 iki 15 BSI).', src:['vu','bsi'],
+   info:()=>`Savanoriaujantys universitete gauna ${bsi(2)}.`,
+   skill:()=>`Visuomeniškumas 7 – ${bsi(3)}, 8 – ${bsi(4)}, 9 – ${bsi(5)}, 10 – ${bsi(6)}.`, cat:['Pajamos','Pajamų kategorija – stipendija'],
+   options(s){
+     const so=s.skills.social, t={7:3,8:4,9:5,10:6}[so]||0, vol=s.choices.uni==='volunteer'?2:0, n=Math.max(t,vol);
+     const c = t? `Visuomeniškumas ${so} → ${bsi(t)}.` : vol? `Savanoriauji universitete → ${bsi(2)}.` : `Visuomeniškumas ${so} ir nesavanoriauji – stipendijos negauni.`;
+     return [opt(n?'Gauti stipendiją':'Stipendijos negaunu',[E('stipendija',n*BSI,'Stipendija už visuomeninę veiklą')],c)];
+   }},
+  {d:23, text:'Kursiokai kviečia penktadienio vakarą praleisti picerijoje. Vakaras prasideda 20:00. Iki kelių valandų pasiliksi?', src:[],
+   info:()=>`Iki 21:00 – ${eur(pv('pizzaHour'))}, iki 22:00 – ${eur(pv('pizzaHour')*2)}, iki 23:00 – ${eur(pv('pizzaHour')*3)}, po vidurnakčio – ${eur(pv('pizzaHour')*4)}`,
+   skill:'Sugebėjimus penktadienio vakarą galima pamiršti.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(){ return [['Iki 21:00',1],['Iki 22:00',2],['Iki 23:00',3],['Po vidurnakčio',4]].map(([l,k])=>opt(l,[E('pramogos',-pv('pizzaHour')*k,'Vakaras picerijoje')])); }},
+  {d:24, text:'Savaitgalį norisi praleisti ramiai. Tavo pasirinkimai:', src:['numbeo','train'],
+   info:()=>`Tvarkymasis namie – 0 €<br>Brunch’as su antra puse – ${eur(pv('lunch')*2)}<br>Kino teatras – ${eur(pv('cinema'))}<br>Biliardas – 10 €<br>Išvyka į Trakus traukiniu – ${eur(pv('train')*2+pv('lunch'))}`,
+   skill:'„Auksinės rankos“ <8 – tvarkantis tenka nusipirkti priemonių už 10 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(s){ const h=s.skills.hands, home=h<8?10:0;
+     return [opt('Tvarkymasis namie',[E('pramogos',-home,'Tvarkymosi priemonės')], home?`„Auksinės rankos“ ${h} (<8) → 10 €.`:`„Auksinės rankos“ ${h} – nemokamai.`),
+       opt('Brunch’as su antra puse',[E('pramogos',-pv('lunch')*2,'Brunch’as')]), opt('Kino teatras',[E('pramogos',-pv('cinema'),'Kinas')]),
+       opt('Biliardas',[E('pramogos',-10,'Biliardas')]), opt('Išvyka į Trakus',[E('pramogos',-(pv('train')*2+pv('lunch')),'Išvyka į Trakus')])]; }},
+  {d:25, text:'Geriausio draugo (-ės) gimtadienis. Kokią dovaną dovanosi?', src:[],
+   info:'Pačio pagamintas atvirukas – 2 €<br>Nedidelė dovana – 15 €<br>Įspūdinga dovana – 30 €',
+   skill:'„Auksinės rankos“ >5 – pats (-i) pagamini dovaną, kuri atrodo kaip pirkta už 15 €, už 5 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   options(s){ const o=[opt('Atvirukas',[E('pramogos',-2,'Atvirukas')]), opt('Nedidelė dovana',[E('pramogos',-15,'Dovana')]), opt('Įspūdinga dovana',[E('pramogos',-30,'Dovana')])];
+     if(s.skills.hands>5) o.splice(1,0,opt('Pačio pagaminta dovana',[E('pramogos',-5,'Pagaminta dovana')],`„Auksinės rankos“ ${s.skills.hands} (>5).`)); return o; }},
+  {d:26, text:'Po savaitgalio prasto oro pajautei, kad pradėjo šlubuoti sveikata. Laikas nusipirkti vaistų.', src:[],
+   info:()=>`Pigūs vaistai – ${eur(pv('medicine')[0])} (10 % tikimybė pasveikti)<br>Vidutiniai – ${eur(pv('medicine')[1])} (60 % tikimybė)<br>Brangūs – ${eur(pv('medicine')[2])} (100 % – pasveiksi iš karto)<br>Jei nepasveiksi, teks pirkti dar kartą.`,
+   skill:'Pasveikimas priklauso nuo tavo pasirinkimo ir sėkmės.', cat:['Išlaidos','Išlaidų kategorija – sveikata'],
+   medicine:true,
+   options(){ const m=pv('medicine'); return [['Pigūs vaistai',m[0],.1],['Vidutiniai vaistai',m[1],.6],['Brangūs vaistai',m[2],1]].map(([l,v,p])=>opt(l,[E('sveikata',-v,'Vaistai')], `Tikimybė pasveikti: ${p*100} %.`,{p})); }},
+  {d:27, text:'Šeimos šventė savaitgalį. Ar važiuosi namo?', src:['train'],
+   info:()=>`Traukiniu su nuolaida (į abi puses) – ${eur(pv('train')*2)}<br>Savo automobiliu – ${eur(pv('train')*2+4)} degalams<br>Nevažiuoti, pasveikinti vaizdo skambučiu – 0 €<br>Jei gyveni su tėvais – reikia dovanos: gėlės 10 €, pyragas 6 € arba nieko`,
+   skill:'Šiai kelionei sugebėjimai įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
+   options(s){
+     if(s.choices.home==='parents'){ const cake=s.skills.cook>7?3:6;
+       return [opt('Nupirkti gėlių',[E('pramogos',-10,'Gėlės šeimos šventei')], 'Gyveni su tėvais, kelionės nereikia, bet reikia dovanos.'), opt('Iškepti pyragą',[E('pramogos',-cake,'Pyrago produktai')], s.skills.cook>7?`Maisto gaminimas ${s.skills.cook} (>7) → ${eur(cake)}.`:''), opt('Nieko nedovanoti',[])]; }
+     const o=[opt('Važiuoti traukiniu',[E('transportas',-pv('train')*2,'Traukinio bilietai')]), opt('Nevažiuoti',[], 'Sutaupai, bet šventę praleidi.')];
+     if(s.choices.transport==='car') o.splice(1,0,opt('Važiuoti automobiliu',[E('transportas',-(pv('train')*2+4),'Degalai kelionei')]));
+     else o.splice(1,0,opt('Pavėžėjimas su bendrakeleiviais',[E('transportas',-5,'Pavėžėjimas')], 'Dalijatės kelionės išlaidas.'));
+     return o;
+   }},
+  {d:28, text:'Draugas siūlo papildomą darbą: šeštadienį padėti renginyje.', src:['mma'],
+   info:()=>`Užmokestis – ${eur(pv('hourly'))} už valandą (į rankas)<br>Visa diena – 8 val., pusė dienos – 4 val.`,
+   skill:'Darbštumas >7 – dirbi taip gerai, kad gauni 50 % priedą.<br>Darbštumas <4 – darbas nesiseka, sumokama už 25 % mažiau valandų.', cat:['Pajamos','Pajamų kategorija – kitos pajamos'],
+   options(s){ const w=s.skills.work, k=w<4?0.75:1, mult=w>7?1.5:1;
+     const pay = h => pv('hourly')*h*k*mult, c = h => `Darbštumas ${w} → ${h*k} val. × ${eur(pv('hourly'))}${mult>1?' × 1,5':''} = ${eur(pay(h))}.`;
+     return [opt('Dirbti visą dieną',[E('kitos',pay(8),'Papildomas darbas')], c(8)), opt('Dirbti pusę dienos',[E('kitos',pay(4),'Papildomas darbas')], c(4)), opt('Atsisakyti',[])]; }},
+  {d:29, text:'Baigėsi dantų pasta, šampūnas ir skalbimo priemonės.', src:[],
+   info:()=>`Žinomų prekių ženklų prekės – ${eur(pv('hygiene'))}<br>Parduotuvės prekės ženklo prekės – 9 €<br>Nepirkti – 0 €`,
+   skill:'Sugebėjimai šioms išlaidoms įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – sveikata (higiena)'],
+   options(){ return [opt('Pirkti žinomų ženklų',[E('sveikata',-pv('hygiene'),'Higienos prekės')]), opt('Pirkti pigesnes',[E('sveikata',-9,'Pigesnės higienos prekės')]), opt('Nepirkti',[], 'Sutaupei, bet draugai pradeda laikytis atstumo…')]; }},
+  {d:30, text:'Mėnesio pabaiga. Susiskaičiuok savo pajamas ir išlaidas. Kiek pinigų liko? Ar pavyko mėnesį baigti su didesne suma nei pradžioje?', src:[],
+   info:'Ką darysi su likusiais pinigais? Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?',
+   skill:'Simuliacijos pabaiga.', cat:['Rezultatas','Rezultatas = sąskaitoje likę pinigai + santaupos'],
+   options(){ return [opt('Baigti mėnesį',[],'')]; }}
+];
+
+const FRIENDS = [
+  {n:'LSP / ISIC pažymėjimas', d:'Studento pažymėjimas suteikia nuolaidas viešajam transportui, traukiniams, muziejams, parduotuvėms ir paslaugoms.', u:'https:\/\/sgv.vusa.lt/en/lsp-and-isic', t:'VU SA: LSP ir ISIC'},
+  {n:'Nuolatiniai viešojo transporto bilietai', d:'Studentai Vilniuje ir Kaune važiuoja su 80 % nuolaida, todėl 30 dienų bilietas kainuoja tik kelis eurus.', u:'https:\/\/judu.lt/en/naudinga-informacija-studentams', t:'„Judu“: informacija studentams'},
+  {n:'Valstybės remiamos paskolos', d:'Paskola studijų kainai ar gyvenimo išlaidoms padengti su valstybės palūkanų subsidija. Grąžinti pradedama tik baigus studijas.', u:'https:\/\/vilniustech.lt/statybos-fakultetas/naujausia-informacija/naujienu-blokas/aktualu-studentams-viskas-ka-reikia-zinoti-apie-valstybes-remiamas-paskolas/346604?nid=371213', t:'VILNIUS TECH: viskas apie valstybės remiamas paskolas'},
+  {n:'Stipendijos', d:'Skatinamosios, socialinės, vardinės ir vienkartinės stipendijos už mokslą, sportą ar visuomeninę veiklą.', u:'https:\/\/www.tf.vu.lt/studentams/jusu-galimybes/stipendijos-ir-finansine-parama/', t:'VU: stipendijos ir finansinė parama'},
+  {n:'Būsto nuomos dalies kompensacija', d:'Nuomojantis būstą oficialiai, mažas pajamas turintys gyventojai gali gauti dalį nuomos mokesčio kompensaciją iš savivaldybės.', u:'https:\/\/finonamai.lt/informacija/miesto-savivaldybes-teikiama-busto-nuomos-kompensacija/', t:'Kas yra būsto nuomos kompensacija ir kaip ją gauti'},
+  {n:'Savanoriavimas', d:'Suteikia patirties, pažinčių ir papildomų balų stojant. Universitetuose už visuomeninę veiklą skiriamos stipendijos.', u:'https:\/\/youth.europa.eu/go-abroad/volunteering/lt/in-the-country_lt', t:'Europos jaunimo portalas: savanorystė Lietuvoje'},
+  {n:'Antrepreneriškumas', d:'Savo idėjos ar verslo kūrimas. Universitetai ir valstybė siūlo inkubatorius, mentorius ir paramą pradedantiesiems.', u:'https:\/\/startuplithuania.com', t:'Startup Lithuania'},
+  {n:'Geras mokymasis', d:'Geri rezultatai atveria skatinamąsias stipendijas ir valstybės finansuojamą studijų vietą.', u:'https:\/\/www.tf.vu.lt/studentams/jusu-galimybes/stipendijos-ir-finansine-parama/', t:'VU: skatinamosios stipendijos'},
+  {n:'Sportas', d:'Universitetų komandose sportuojama nemokamai, o už pasiekimus skiriamos stipendijos.', u:'https:\/\/www.ssc.vu.lt/sportuok/rinktines/rinktines', t:'VU sporto rinktinės'},
+  {n:'Mainų programos', d:'„Erasmus+“ leidžia semestrą studijuoti užsienyje ir gauti stipendiją pragyvenimui.', u:'https:\/\/erasmus-plus.ec.europa.eu/lt/opportunities/individuals/students/studying-abroad', t:'„Erasmus+“: studijos užsienyje'},
+  {n:'Investavimas', d:'Ilgainiui net nedidelės reguliariai investuojamos sumos gali augti dėl sudėtinių palūkanų.', u:'https:\/\/www.lb.lt/lt/komentarai/pasauline-taupymo-diena-trys-klausimai-ir-atsakymai-i-juos-padesiantys-stiprinti-finansini-atsparuma', t:'Lietuvos bankas: taupymas ir finansinis atsparumas'},
+  {n:'Išlaidų ir pajamų planavimas', d:'Biudžeto planas padeda žinoti, kur dingsta pinigai, ir susitaupyti netikėtoms išlaidoms.', u:'https:\/\/www.lb.lt/lt/naujienos/finansinio-svietimo-savaite-patarimai-vaikams-ir-paaugliams-kaip-tvarkyti-savo-pinigus', t:'Lietuvos bankas: kaip tvarkyti savo pinigus'}
+];
+
+/* =========================================================
+   AVATARAS
+   ========================================================= */
+const AV = {
+  gender:{n:'Lytis', o:[['m','Vaikinas'],['f','Mergina']]},
+  face:{n:'Veido forma', o:[['oval','Ovali'],['round','Apvali'],['square','Kvadratinė'],['heart','Širdies'],['long','Pailga']]},
+  hairColor:{n:'Plaukų spalva', sw:true, o:[['#1d1a1a','Juoda'],['#4a2f1e','Tamsiai ruda'],['#8a5a35','Šviesiai ruda'],['#e3c27a','Šviesi'],['#b4451f','Ruda-raudona'],['#b9b9b9','Žila'],['#7FE3C7','Mėtinė']]},
+  hair:{n:'Šukuosena', o:[['short','Trumpa'],['side','Šoninė sklastymo'],['spiky','Ežiukas'],['long','Ilgi plaukai'],['curly','Garbanos'],['bun','Kuodas'],['pony','Uodega'],['bald','Plikai']]},
+  eyeColor:{n:'Akių spalva', sw:true, o:[['#6b3f1f','Rudos'],['#3f7fbf','Mėlynos'],['#3f8f5a','Žalios'],['#8a959b','Pilkos'],['#b07a2a','Gintarinės'],['#222222','Juodos']]},
+  skin:{n:'Odos spalva', sw:true, o:[['#f6d7c0','Labai šviesi'],['#eec1a0','Šviesi'],['#d9a27b','Vidutinė'],['#b87a52','Tamsesnė'],['#8d5a3b','Tamsi'],['#5e3b28','Labai tamsi']]},
+  brows:{n:'Antakių forma', o:[['straight','Tiesūs'],['arched','Lenkti'],['thick','Stori'],['thin','Ploni'],['raised','Pakelti']]},
+  eyes:{n:'Akių forma', o:[['round','Apvalios'],['almond','Migdolo'],['narrow','Siauros'],['big','Didelės'],['droopy','Nuleistais kampučiais']]},
+  bg:{n:'Fono spalva', sw:true, o:[['#7FE3C7','Mėtinė'],['#FCE38A','Geltona'],['#FF6B6B','Koralinė'],['#9ED8F0','Dangaus mėlyna'],['#FFB37A','Abrikosinė'],['#F7F5EF','Kreminė']]}
+};
+const FIELDS = ['Ekonomika ir verslas','Informatika','Medicina','Teisė','Psichologija','Inžinerija','Matematika','Biologija','Filologija','Istorija','Komunikacija','Politikos mokslai','Fizika','Chemija','Menai'];
+const AV_DEFAULT = {gender:'m',face:'oval',hairColor:'#4a2f1e',hair:'short',eyeColor:'#6b3f1f',skin:'#eec1a0',brows:'straight',eyes:'almond',bg:'#7FE3C7'};
+
+function shade(hex, f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f); return '#'+((1<<24)+(Math.min(255,r)<<16)+(Math.min(255,g)<<8)+Math.min(255,b)).toString(16).slice(1); }
+
+function avatarSVG(a){
+  a = Object.assign({}, AV_DEFAULT, a||{});
+  const skin=a.skin, sk2=shade(skin,.85), hc=a.hairColor, hc2=shade(hc,.8), girl=a.gender==='f';
+  const brow = (hc==='#b9b9b9')?'#8a8a8a':(hc==='#7FE3C7')?'#3d9f86':(hc==='#e3c27a')?'#a8803d':shade(hc,.75);
+  const F = {oval:[55,66],round:[62,62],square:[57,64],heart:[58,64],long:[50,72]}[a.face];
+  const cx=100, cy=100, rx=F[0], ry=F[1], top=cy-ry;
+  let face;
+  if(a.face==='square') face=`<rect x="${cx-rx}" y="${cy-ry}" width="${rx*2}" height="${ry*2}" rx="30" fill="${skin}"/>`;
+  else if(a.face==='heart') face=`<path d="M${cx-rx} ${cy-14} Q${cx-rx} ${top} ${cx} ${top} Q${cx+rx} ${top} ${cx+rx} ${cy-14} Q${cx+rx} ${cy+26} ${cx+24} ${cy+52} Q${cx+10} ${cy+ry} ${cx} ${cy+ry} Q${cx-10} ${cy+ry} ${cx-24} ${cy+52} Q${cx-rx} ${cy+26} ${cx-rx} ${cy-14}Z" fill="${skin}"/>`;
+  else face=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${skin}"/>`;
+  // plaukai
+  const L=cx-rx-4, R=cx+rx+4, T=top-6;
+  let back='', front='';
+  const cap = (depth)=>`M${L} ${cy-2} Q${L-4} ${T} ${cx} ${T-2} Q${R+4} ${T} ${R} ${cy-2} Q${R-6} ${cy-depth} ${cx+26} ${top+22} Q${cx} ${top+14} ${cx-26} ${top+22} Q${L+6} ${cy-depth} ${L} ${cy-2}Z`;
+  switch(a.hair){
+    case 'short': front=`<path d="${cap(30)}" fill="${hc}"/>`; break;
+    case 'side': front=`<path d="M${L} ${cy+2} Q${L-6} ${T} ${cx} ${T-4} Q${R+6} ${T} ${R} ${cy+2} Q${R-4} ${cy-30} ${R-18} ${top+26} Q${cx+6} ${top+30} ${cx-30} ${top+12} Q${L+8} ${cy-30} ${L} ${cy+2}Z" fill="${hc}"/><path d="M${cx-30} ${top+12} Q${cx+4} ${top+28} ${R-18} ${top+26}" stroke="${hc2}" stroke-width="2" fill="none"/>`; break;
+    case 'spiky': { let pts=[]; for(let i=0;i<=8;i++){ const x=L+ (R-L)*i/8; const y = i%2? T+12 : T-12 - (i===4?6:0); pts.push(`${x.toFixed(1)} ${y}`);} front=`<path d="M${L} ${cy-4} L${pts.join(' L')} L${R} ${cy-4} Q${R-6} ${top+20} ${cx} ${top+16} Q${L+6} ${top+20} ${L} ${cy-4}Z" fill="${hc}"/>`; break; }
+    case 'long': back=`<path d="M${L-2} ${cy} Q${L-8} ${T-4} ${cx} ${T-6} Q${R+8} ${T-4} ${R+2} ${cy} L${R+10} ${cy+92} Q${cx} ${cy+104} ${L-10} ${cy+92}Z" fill="${hc}"/>`;
+      front=`<path d="M${L} ${cy+6} Q${L-4} ${T} ${cx} ${T-2} Q${R+4} ${T} ${R} ${cy+6} Q${R-4} ${top+36} ${cx+10} ${top+20} Q${cx-24} ${top+30} ${L+10} ${top+50} Q${L+2} ${cy-10} ${L} ${cy+6}Z" fill="${hc}"/>`; break;
+    case 'curly': { let c=''; for(let i=0;i<=10;i++){ const ang=Math.PI*(1.02+0.96*i/10); const x=cx+Math.cos(ang)*(rx+4), y=cy+Math.sin(ang)*(ry+2); c+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="${hc}"/>`; }
+      for(const s of [-1,1]) for(let j=0;j<3;j++) c+=`<circle cx="${cx+s*(rx+6)}" cy="${cy+10+j*18}" r="13" fill="${hc}"/>`;
+      back=c; front=`<path d="${cap(34)}" fill="${hc}"/>`; break; }
+    case 'bun': front=`<circle cx="${cx}" cy="${T-10}" r="20" fill="${hc}"/><path d="${cap(24)}" fill="${hc}"/>`; break;
+    case 'pony': back=`<path d="M${R-14} ${top+20} Q${R+30} ${cy-10} ${R+12} ${cy+70} Q${R+4} ${cy+30} ${R-14} ${cy-6}Z" fill="${hc}"/>`; front=`<path d="${cap(24)}" fill="${hc}"/>`; break;
+    case 'bald': front=`<path d="M${cx-30} ${top+8} Q${cx} ${top+2} ${cx+30} ${top+8}" stroke="${sk2}" stroke-width="3" fill="none" opacity=".5"/>`; break;
+  }
+  // akys
+  const ey = cy-2, ex=[cx-22, cx+22];
+  const eye = (x, side)=>{
+    const ic=a.eyeColor; let w='', iris='', lid='';
+    switch(a.eyes){
+      case 'round': w=`<circle cx="${x}" cy="${ey}" r="9" fill="#fff"/>`; iris=`<circle cx="${x}" cy="${ey}" r="5.5" fill="${ic}"/><circle cx="${x}" cy="${ey}" r="2.4" fill="#111"/>`; break;
+      case 'big': w=`<circle cx="${x}" cy="${ey}" r="11.5" fill="#fff"/>`; iris=`<circle cx="${x}" cy="${ey+1}" r="7.5" fill="${ic}"/><circle cx="${x}" cy="${ey+1}" r="3.2" fill="#111"/><circle cx="${x+3}" cy="${ey-2}" r="2" fill="#fff"/>`; break;
+      case 'narrow': w=`<path d="M${x-11} ${ey} Q${x} ${ey-5} ${x+11} ${ey} Q${x} ${ey+5} ${x-11} ${ey}Z" fill="#fff"/>`; iris=`<ellipse cx="${x}" cy="${ey}" rx="4" ry="3.2" fill="${ic}"/><circle cx="${x}" cy="${ey}" r="1.6" fill="#111"/>`; break;
+      case 'droopy': { const t = side<0? `rotate(-10 ${x} ${ey})` : `rotate(10 ${x} ${ey})`;
+        w=`<path transform="${t}" d="M${x-11} ${ey} Q${x} ${ey-9} ${x+11} ${ey} Q${x} ${ey+7} ${x-11} ${ey}Z" fill="#fff"/>`; iris=`<circle cx="${x}" cy="${ey+.5}" r="5" fill="${ic}"/><circle cx="${x}" cy="${ey+.5}" r="2.2" fill="#111"/>`; break; }
+      default: w=`<path d="M${x-12} ${ey} Q${x} ${ey-10} ${x+12} ${ey} Q${x} ${ey+8} ${x-12} ${ey}Z" fill="#fff"/>`; iris=`<circle cx="${x}" cy="${ey}" r="5.2" fill="${ic}"/><circle cx="${x}" cy="${ey}" r="2.3" fill="#111"/>`;
+    }
+    if(girl) lid=`<path d="M${x+side*9} ${ey-5} l${side*5} -4 M${x+side*5} ${ey-7} l${side*3} -5" stroke="#1d1a1a" stroke-width="1.6" stroke-linecap="round"/>`;
+    return `<g>${w}<clipPath id="c${side}${a.eyes}"><circle cx="${x}" cy="${ey}" r="12"/></clipPath>${iris}${lid}</g>`;
+  };
+  const by = ey-16;
+  const browP = (x, side)=>{
+    const s=side; // -1 kairė, 1 dešinė
+    switch(a.brows){
+      case 'arched': return `<path d="M${x-12} ${by+3} Q${x} ${by-7} ${x+12} ${by+3}" stroke="${brow}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+      case 'thick': return `<path d="M${x-13} ${by+1} L${x+13} ${by+1}" stroke="${brow}" stroke-width="6.5" stroke-linecap="round"/>`;
+      case 'thin': return `<path d="M${x-12} ${by+2} Q${x} ${by-4} ${x+12} ${by+2}" stroke="${brow}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+      case 'raised': return `<path d="M${x - s*12} ${by+4} L${x + s*12} ${by-4}" stroke="${brow}" stroke-width="3.4" stroke-linecap="round"/>`;
+      default: return `<path d="M${x-12} ${by} L${x+12} ${by}" stroke="${brow}" stroke-width="3.4" stroke-linecap="round"/>`;
+    }
+  };
+  const ear = (s)=>`<ellipse cx="${cx+s*(rx-1)}" cy="${cy+4}" rx="9" ry="13" fill="${skin}"/><ellipse cx="${cx+s*(rx-1)}" cy="${cy+4}" rx="4" ry="7" fill="${sk2}"/>`;
+  const body = girl
+    ? `<path d="M40 230 Q44 186 84 174 L116 174 Q156 186 160 230Z" fill="#192D35"/><path d="M86 174 L100 196 L114 174" fill="${skin}"/><path d="M84 174 L100 198 L116 174" stroke="#7FE3C7" stroke-width="4" fill="none"/>`
+    : `<path d="M28 230 Q32 182 80 172 L120 172 Q168 182 172 230Z" fill="#192D35"/><path d="M84 172 Q100 186 116 172" stroke="#7FE3C7" stroke-width="5" fill="none"/>`;
+  const mouth = girl
+    ? `<path d="M88 ${cy+34} Q100 ${cy+44} 112 ${cy+34} Q100 ${cy+39} 88 ${cy+34}Z" fill="#c4635f"/>`
+    : `<path d="M88 ${cy+34} Q100 ${cy+43} 112 ${cy+34}" stroke="#7a3b33" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 200 230" xmlns="http:\/\/www.w3.org/2000/svg" role="img" aria-label="Avataras">
+    <rect width="200" height="230" fill="${a.bg}"/>
+    ${back}
+    ${body}
+    <rect x="88" y="${cy+50}" width="24" height="${Math.max(20,172-(cy+50))}" fill="${sk2}"/>
+    ${ear(-1)}${ear(1)}
+    ${face}
+    <circle cx="${cx-30}" cy="${cy+18}" r="8" fill="#e8846f" opacity=".22"/><circle cx="${cx+30}" cy="${cy+18}" r="8" fill="#e8846f" opacity=".22"/>
+    ${eye(ex[0],-1)}${eye(ex[1],1)}
+    ${browP(ex[0],-1)}${browP(ex[1],1)}
+    <path d="M${cx} ${cy+6} Q${cx-5} ${cy+20} ${cx} ${cy+22} Q${cx+4} ${cy+23} ${cx+6} ${cy+20}" stroke="${sk2}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${mouth}
+    ${front}
+  </svg>`;
+}
+
+/* =========================================================
+   SERVERIS: Google Apps Script arba vietinis režimas
+   ========================================================= */
+const GAS = !!(window.google && google.script && google.script.run);
+const API_URL = String(window.ZAIDIMO_API||'').trim();
+const REMOTE = !GAS && /^https?:/.test(API_URL);
+const ONLINE = GAS || REMOTE;
+const PAGE_URL = location.href.split('#')[0].split('?')[0];
+const remote = (fn, ...args) => {
+  const ctl = window.AbortController ? new AbortController() : null;
+  const t = setTimeout(()=>{ if(ctl) ctl.abort(); }, 20000);
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn, args}), redirect:'follow', signal: ctl?ctl.signal:undefined})
+    .then(r=>r.json())
+    .catch(()=>{ throw 'Nepavyko susisiekti su serveriu. Patikrink internetą ir config.js adresą.'; })
+    .then(r=>{ clearTimeout(t); if(r && r.__error) throw r.__error; const v=r?r.result:null; if(v && v.students && 'url' in v){ v.url=PAGE_URL; } return v; })
+    .finally(()=>clearTimeout(t));
+};
+const gas = (fn, ...args) => new Promise((res, rej) => { const t=setTimeout(()=>rej('Serveris neatsako (funkcija '+fn+')'), 20000); google.script.run.withSuccessHandler(r=>{clearTimeout(t);res(r)}).withFailureHandler(e=>{clearTimeout(t);rej(e&&e.message||String(e))})[fn](...args); });
+
+const LOCAL_KEY = 'ts2-local-server';
+const ls = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+const local = {
+  db(){ let d=ls.get(LOCAL_KEY,null); if(!d){ const days=[6,7,8,10,11,13,14,15,16,17,18,20,21,23,24,25,27,28]; d={code:String(1000+Math.floor(Math.random()*9000)), day:0, gameId:'g'+Date.now(), students:{}, lotteryDay:days[Math.floor(Math.random()*days.length)], lottery:null, poll:null, votes:{}}; ls.set(LOCAL_KEY,d);} return d; },
+  getState(){ const d=this.db(); return {code:d.code, day:d.day, gameId:d.gameId, lotteryDay:d.lotteryDay, lottery:d.lottery, poll:d.poll, maxIntel:Math.max(0,...Object.values(d.students).map(s=>s.intel||0))}; },
+  join(code,name){ const d=this.db(); if(String(code).trim()!==d.code) return {error:'Neteisingas žaidimo kodas.'}; if(!String(name).trim()) return {error:'Įrašyk savo vardą.'}; const ex=Object.values(d.students).find(x=>String(x.name).trim().toLowerCase()===String(name).trim().toLowerCase()); if(ex) return {id:ex.id, gameId:d.gameId, restore:ex}; const id='s'+Date.now()+Math.random().toString(36).slice(2,6); d.students[id]={id,name:String(name).trim(),done:0,balance:START,savings:0,total:START,intel:0}; ls.set(LOCAL_KEY,d); return {id, gameId:d.gameId}; },
+  save(id,p){ const d=this.db(); if(!d.students[id]) return {error:'Mokinys nerastas. Gal mokytojas pradėjo naują žaidimą?'}; d.students[id]=Object.assign({id}, p, {updated:Date.now()}); ls.set(LOCAL_KEY,d); return {ok:true}; },
+  leaderboard(){ return Object.values(this.db().students).map(s=>({id:s.id,name:s.name,done:s.done||0,total:s.total??START,avatar:s.avatar||null,badges:s.badges||[]})).sort((a,b)=>b.total-a.total); },
+  teacherData(pin){ if(String(pin)!=='1234') throw new Error('Neteisingas PIN kodas.'); const d=this.db(), s=this.getState(); s.url=location.href.split('#')[0].split('?')[0]; s.votes=d.votes||{}; s.students=Object.values(d.students).map(x=>({id:x.id,name:x.name,done:x.done||0,balance:x.balance??START,savings:x.savings||0,total:x.total??START,last:x.last||'',avatar:x.avatar||null,ready:!!x.ready,badges:x.badges||[],log:x.log||{},tickets:x.tickets||0,updated:x.updated||0})); return s; },
+  setDay(pin,day){ this.teacherData(pin); const d=this.db(); d.day=Math.max(0,Math.min(31,day));
+    if(d.day>d.lotteryDay && !d.lottery){ const pool=[]; let pot=0; Object.values(d.students).forEach(x=>{ const n=x.tickets||0; for(let i=0;i<n;i++) pool.push(x); pot+=n*3; }); const w=pool.length?pool[Math.floor(Math.random()*pool.length)]:null; d.lottery={pot, prize:Math.round(pot*0.8*100)/100, tickets:pool.length, winnerId:w?w.id:null, winnerName:w?w.name:''}; }
+    ls.set(LOCAL_KEY,d); return this.getState(); },
+  vote(id,pid,i){ const d=this.db(); if(!d.poll||!d.poll.open||d.poll.id!==pid) return {error:'Balsavimas jau baigtas.'}; d.votes[id]=i; ls.set(LOCAL_KEY,d); return {ok:true}; },
+  startPoll(pin,q,o){ this.teacherData(pin); const d=this.db(); d.poll={id:'p'+Date.now(), q, o, open:true}; d.votes={}; ls.set(LOCAL_KEY,d); return this.teacherData(pin); },
+  closePoll(pin){ this.teacherData(pin); const d=this.db(); if(d.poll) d.poll.open=false; ls.set(LOCAL_KEY,d); return this.teacherData(pin); },
+  newGame(pin){ this.teacherData(pin); try{localStorage.removeItem(LOCAL_KEY)}catch(e){} this.db(); return this.teacherData(pin); }
+};
+const api = (fn, ...args) => GAS ? gas(fn, ...args) : REMOTE ? remote(fn, ...args) : new Promise((res,rej)=>{ try{ res(local[fn](...args)) }catch(e){ rej(e.message) } });
+
+function getParams(){
+  return new Promise(res=>{
+    if(GAS && google.script.url){ const t=setTimeout(()=>res({}),3000); try{ google.script.url.getLocation(loc=>{ clearTimeout(t); res(Object.assign({}, loc.parameter, {hash:loc.hash})); }); }catch(e){ clearTimeout(t); res({}); } }
+    else { const q=Object.fromEntries(new URLSearchParams(location.search)); q.hash=location.hash.slice(1); res(q); }
+  });
+}
+
+/* =========================================================
+   BENDRI POMOCNIKAI
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+function esc(t){ return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2600); }
+const val = (x, s) => typeof x==='function' ? x(s) : (x||'');
+function tip(text){ return `<button type="button" class="tip" aria-label="Paaiškinimas" data-tip="${esc(text)}">?</button>`; }
+function srcLinks(keys){ return keys&&keys.length? `<div class="src">Šaltiniai: ${keys.map(k=>SRC[k]?`<a href="${SRC[k].u}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`:'').join(' · ')}</div>` : ''; }
+
+/* klaustukų paaiškinimai: pelytė, fokusas arba paspaudimas */
+(function(){
+  const box=$('#tipbox'); let cur=null;
+  function show(b){ cur=b; box.innerHTML=b.dataset.tip; box.style.display='block';
+    const r=b.getBoundingClientRect(), w=box.offsetWidth, h=box.offsetHeight;
+    let x=Math.min(Math.max(8, r.left+r.width/2-w/2), innerWidth-w-8), y=r.bottom+8; if(y+h>innerHeight-8) y=r.top-h-8;
+    box.style.left=x+'px'; box.style.top=y+'px'; }
+  function hide(){ cur=null; box.style.display='none'; }
+  document.addEventListener('mouseover',e=>{ const b=e.target.closest('.tip'); if(b) show(b); });
+  document.addEventListener('mouseout',e=>{ const b=e.target.closest('.tip'); if(b && !box.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('click',e=>{ const b=e.target.closest('.tip'); if(b){ e.preventDefault(); cur===b && box.style.display==='block' ? hide() : show(b); } else if(!box.contains(e.target)) hide(); });
+  addEventListener('scroll',hide,{passive:true});
+})();
+
+/* =========================================================
+   MOKINYS
+   ========================================================= */
+let S = null, SERVER = {day:0, code:'', gameId:'', maxIntel:0}, PARAMS = {};
+const SKEY = 'ts2-student';
+const freshStudent = () => ({screen:'join', id:null, gameId:null, name:'', field:'', avatar:Object.assign({},AV_DEFAULT), choices:{}, skills:Object.fromEntries(SKILLS.map(s=>[s.k,1])), ready:false, done:0, ledger:[], pending:null, final:false, log:{}, badges:[], tickets:0, lotteryDone:false, lotterySeen:false, lotteryClaimed:false, votes:{}});
+function saveLocal(){ ls.set(SKEY, S); }
+
+const sum = f => S.ledger.filter(f).reduce((a,e)=>a+e.amt,0);
+const balance = () => START + sum(()=>true);
+const catTotal = c => sum(e=>e.cat===c) || 0;
+const totals = () => { const inc=INCOME.reduce((a,[k])=>a+catTotal(k),0), exp=-EXPENSE.reduce((a,[k])=>a+catTotal(k),0), sv=-catTotal('taupymas'), bal=balance(); return {inc,exp,sv,bal,total:bal+sv}; };
+const pointsUsed = () => Object.values(S.skills).reduce((a,b)=>a+b,0);
+
+function push(last){
+  if(!S.id) return;
+  const t=totals();
+  api('save', S.id, {name:S.name, field:S.field, ledger:S.ledger, log:S.log, badges:S.badges, tickets:S.tickets, lotteryDone:S.lotteryDone, lotterySeen:S.lotterySeen, lotteryClaimed:S.lotteryClaimed, everRed:S.everRed, avatar:S.avatar, choices:S.choices, skills:S.skills, ready:S.ready, intel:S.ready?S.skills.intel:0, done:S.done, balance:t.bal, savings:t.sv, total:t.total, income:t.inc, expense:t.exp, last:last||''})
+    .then(r=>{ if(r&&r.error){ toast(r.error); } }).catch(()=>toast('Nepavyko išsaugoti – patikrink interneto ryšį.'));
+}
+
+function studentHeader(){
+  const inGame = S.ready;
+  $('#balChip').classList.add('hidden');
+  $('#dayChip').classList.toggle('hidden', !inGame);
+  $('#dayChip').textContent = SERVER.day<1 ? 'Laukiama pradžios' : SERVER.day>LAST_DAY ? 'Pabaiga' : `Balandžio ${Math.min(S.done+1,LAST_DAY)} d.`;
+  $('#sub').textContent = S.name ? S.name : 'Finansinio raštingumo žaidimas';
+  const m=$('#miniAv'); m.classList.toggle('hidden', !S.name || S.screen==='join'); m.innerHTML = avatarSVG(S.avatar);
+  const order={join:2,avatar:8,choices:14,skills:20};
+  $('#prog').style.width = (S.ready ? 20 + 80*S.done/LAST_DAY : (order[S.screen]||0)) + '%';
+}
+
+function goS(screen){ S.screen=screen; saveLocal(); renderStudent(); scrollTo({top:0,behavior:'smooth'}); }
+
+function renderStudent(){ renderStudentInner(); addPoll(); }
+function renderStudentInner(){
+  studentHeader();
+  if(!S.id) return renderJoin();
+  if(!S.ready) return ({avatar:renderAvatar, choices:renderChoices, skills:renderSkills}[S.screen]||renderAvatar)();
+  if(S.done>=LAST_DAY) return renderEnd();
+  if(S.done+1 <= SERVER.day && S.done+1===SERVER.lotteryDay && !S.lotteryDone && !S.pending) return renderLottery();
+  if(S.done+1 <= SERVER.day) return renderDay();
+  return renderWaiting();
+}
+
+function renderJoin(){
+  app.innerHTML = `
+  <section class="hero">
+    <span class="tag">Simuliacija</span>
+    <h1>Turtingiausias studentas Lietuvoje</h1>
+    <p style="max-width:560px;opacity:.9">Tu – pirmo kurso studentas didžiausiame Lietuvos universitete. Mėnesį pradedi su <b>${START} €</b>. Kiekvieną dieną nutinka kas nors naujo, o tu sprendi, kaip elgtis su pinigais. Kas klasėje mėnesį baigs turtingiausias?</p>
+  </section>
+  <div class="card narrow" style="margin-top:16px">
+    <h2>Prisijunk prie žaidimo</h2>
+    <label class="field"><span>Žaidimo kodas (matai mokytojo ekrane)</span><input class="code" type="text" id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(PARAMS.kodas||'')}"></label>
+    <label class="field"><span>Vardas ir pavardės pirmoji raidė</span><input type="text" id="name" maxlength="40" autocomplete="off" value="${esc(S.name)}"></label>
+    <div class="row end"><button class="btn mint big" id="join">Prisijungti</button></div>
+  </div>`;
+  $('#join').onclick = async ()=>{
+    const b=$('#join'); b.disabled=true;
+    try{
+      const r = await api('join', $('#code').value, $('#name').value);
+      if(r.error){ toast(r.error); b.disabled=false; return; }
+      S.id=r.id; S.gameId=r.gameId; S.name=$('#name').value.trim();
+      const R=r.restore;
+      if(R && R.name){ Object.assign(S, {field:R.field||'', avatar:R.avatar||S.avatar, choices:R.choices||{}, skills:R.skills||S.skills, ready:!!R.ready, done:R.done||0, ledger:R.ledger||[], pending:null, log:R.log||{}, badges:R.badges||[], tickets:R.tickets||0, lotteryDone:!!R.lotteryDone, lotterySeen:!!R.lotterySeen, lotteryClaimed:!!R.lotteryClaimed, everRed:!!R.everRed});
+        saveLocal(); toast('Sveikas sugrįžęs! Tavo pažanga atkurta.'); renderStudent(); return; }
+      push(); goS('avatar');
+    }catch(e){ toast('Nepavyko prisijungti: '+e); b.disabled=false; }
+  };
+}
+
+function renderAvatar(){
+  app.innerHTML = `
+  <div><h2>1. Susikurk savo avatarą</h2><p class="muted">Taip atrodysi žaidime ir mokytojo ekrane.</p></div>
+  <div class="builder">
+    <div><div class="avatar-stage" id="stage">${avatarSVG(S.avatar)}</div></div>
+    <div class="card">
+      ${Object.entries(AV).map(([k,g])=>`<div class="av-group" data-k="${k}"><h3>${g.n}</h3><div class="seg">${g.o.map(([v,n])=> g.sw
+        ? `<button class="sw" style="background:${v}" aria-label="${n}" title="${n}" data-v="${v}" aria-pressed="${S.avatar[k]===v}"></button>`
+        : `<button data-v="${v}" aria-pressed="${S.avatar[k]===v}">${n}</button>`).join('')}</div></div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px"><label class="field" style="margin:0"><span>Studijų kryptis</span><select id="field"><option value="">Pasirink…</option>${FIELDS.map(f=>`<option ${S.field===f?'selected':''}>${f}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn mint" id="next" ${S.field?'':'disabled'}>Toliau</button></div>`;
+  $('#field').onchange=e=>{ S.field=e.target.value; saveLocal(); $('#next').disabled=!S.field; };
+  app.querySelectorAll('.av-group').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    S.avatar[g.dataset.k]=b.dataset.v; saveLocal();
+    g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    $('#stage').innerHTML=avatarSVG(S.avatar); $('#miniAv').innerHTML=avatarSVG(S.avatar);
+  }));
+  $('#next').onclick=()=>{ push(); goS('choices'); };
+}
+
+function renderChoices(){
+  app.innerHTML = `
+  <div class="stack narrow">
+    <div><h2>2. Pasirinkimai</h2><p class="muted">Iš kiekvienos poros pasirink vieną. Tai lems, kurie įvykiai tau kainuos daugiau ar mažiau.</p></div>
+    ${PAIRS.map(p=>`<div class="pair" data-k="${p.k}">${[p.a,p.b].map(([v,n,d])=>`<button class="opt" data-v="${v}" aria-pressed="${S.choices[p.k]===v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`).join('')}
+    <div class="row"><button class="btn line" id="back">Atgal</button><span class="spacer"></span><button class="btn mint" id="next">Toliau</button></div>
+  </div>`;
+  const nx=$('#next'); const upd=()=>nx.disabled = PAIRS.some(p=>!S.choices[p.k]); upd();
+  app.querySelectorAll('.pair').forEach(row=>row.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    S.choices[row.dataset.k]=b.dataset.v; saveLocal(); row.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed', x===b)); upd();
+  }));
+  $('#back').onclick=()=>goS('avatar'); nx.onclick=()=>goS('skills');
+}
+
+function renderSkills(){
+  const used=pointsUsed(), left=MAX_POINTS-used;
+  app.innerHTML = `
+  <div class="stack narrow">
+    <div><h2>3. Sugebėjimai</h2><p class="muted">Kiekvienam sugebėjimui skirk nuo 1 iki 10 taškų. Iš viso turi ${MAX_POINTS} taškų ir turi išnaudoti visus. Patvirtinus jų pakeisti nebegalėsi.</p></div>
+    <div class="card"><div class="row"><div><div class="note">Liko paskirstyti</div><div class="points">${left}</div></div><span class="spacer"></span><div class="note" style="text-align:right">Panaudota<br><b>${used}</b> / ${MAX_POINTS}</div></div></div>
+    <div class="card">
+      ${SKILLS.map(s=>`<div class="skill" data-k="${s.k}">
+        <div><b>${s.n}</b>${tip(s.d)}<div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<S.skills[s.k]?'on':''}"></i>`).join('')}</div></div>
+        <div class="stepper"><button aria-label="Mažinti" data-d="-1">−</button><output>${S.skills[s.k]}</output><button aria-label="Didinti" data-d="1">+</button></div>
+      </div>`).join('')}
+    </div>
+    <div class="row"><button class="btn line" id="back">Atgal</button><span class="spacer"></span><button class="btn mint" id="next" ${left!==0?'disabled':''}>Patvirtinti ir pradėti</button></div>
+  </div>`;
+  app.querySelectorAll('.skill').forEach(row=>row.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{
+    const k=row.dataset.k, d=+b.dataset.d, v=S.skills[k]+d;
+    if(v<1||v>10) return;
+    if(d>0 && pointsUsed()>=MAX_POINTS){ toast('Visi '+MAX_POINTS+' taškų jau paskirstyti'); return; }
+    S.skills[k]=v; saveLocal(); renderSkills();
+  }));
+  $('#back').onclick=()=>goS('choices');
+  $('#next').onclick=()=>{ S.ready=true; S.done=0; S.ledger=[]; S.pending=null; saveLocal(); push('Pasiruošęs'); renderStudent(); };
+}
+
+function amtHtml(entries){
+  if(!entries.length) return '<span class="amt">0 €</span>';
+  const t=entries.reduce((a,e)=>a+e.amt,0);
+  return `<span class="amt ${t>0?'plus':t<0?'minus':''}">${t>0?'+':''}${eur(t)}</span>`;
+}
+const ctx = () => ({choices:S.choices, skills:S.skills, maxIntel:SERVER.maxIntel, hasTicket:S.ledger.some(e=>e.note==='Studentiškas 30 d. bilietas')});
+
+function renderWaiting(){
+  const t=totals();
+  const msg = SERVER.day<1 ? 'Palauk, kol mokytojas pradės mėnesį.' : `Balandžio ${S.done} d. sprendimas priimtas. Palauk, kol mokytojas atvers kitą dieną.`;
+  app.innerHTML = `
+  <div class="day-grid">
+    <div class="stack">
+      <div class="sticky"><div class="wait"><div class="spin"></div><div><h2 style="margin:0">${msg}</h2><p style="margin:0">Puslapis atsinaujins pats.</p></div></div></div>
+      ${S.done%5===0 && S.done>0 && RANK && RANK.d===S.done ? rankHtml(RANK.list, `Reitingas po ${S.done} dienų`) : ''}
+      ${lotteryNote()}
+      ${S.done?receiptHtml(false):`<div class="sticky r"><h3>Patarimas</h3><p style="margin:0">Kol lauki, pagalvok: kiek pinigų norėtum turėti mėnesio pabaigoje? Užsibrėžk tikslą!</p></div>`}
+    </div>
+    <aside class="side">${lspHtml(false)}</aside>
+  </div>`;
+  if(S.done%5===0 && S.done>0 && (!RANK || RANK.d!==S.done)){ const d0=S.done; RANK={d:d0, list:[]}; api('leaderboard').then(l=>{ RANK={d:d0, list:l||[]}; if(S.done===d0 && !S.pending) renderStudent(); }).catch(()=>{}); }
+}
+
+function renderDay(){
+  const ev=EVENTS[S.done], s=ctx(), options=ev.options(s), P=S.pending;
+  const single = options.length===1;
+  let body='';
+  if(!P){
+    body = `<div class="choices">${options.map((o,i)=>`<button class="opt choice" data-i="${i}"><span><b>${o.label}</b>${o.calc&&!single?`<small>${o.calc}</small>`:''}</span>${amtHtml(o.entries)}</button>`).join('')}</div>
+      ${single&&options[0].calc?`<div class="calc">${options[0].calc}</div>`:''}`;
+  } else {
+    const o=options[P.i];
+    body = `<div class="result ${P.fail?'bad':''}">
+      <b>${P.fail?'Dar nepasveikai…':'Įrašyta į čekį'}</b><br>
+      ${P.shown.map(e=>`${CAT_NAME[e.cat]}: ${e.amt>0?'+':''}${eur(e.amt)} <span class="muted">(${esc(e.note)})</span>`).join('<br>')||'Ši diena tau nieko nekainavo.'}
+      ${o&&o.calc?`<div class="note" style="margin-top:6px">${o.calc}</div>`:''}
+      ${P.fail?`<div style="margin-top:6px">Vaistai nepadėjo – teks pirkti dar kartą. Pasirink vaistus iš naujo.</div>`:''}
+      ${ev.medicine&&!P.fail&&P.tries>1?`<div style="margin-top:6px">Pasveikai tik ${P.tries}-ą kartą.</div>`:''}
+    </div>
+    ${ev.savings&&!P.saved?`<div class="card" style="margin-top:14px">
+      <h3>Kiek pinigų atsidėsi taupyti?</h3>
+      <p class="note">Sutaupyti pinigai perkeliami į taupymo sąskaitą ir šį mėnesį nebegali būti išleisti, bet skaičiuojami į galutinį rezultatą. Dabar sąskaitoje: <b>${eur(balance())}</b>.</p>
+      <div class="row"><input type="number" id="saveAmt" min="0" step="5" inputmode="numeric" placeholder="0" style="max-width:160px"><button class="btn mint" id="saveBtn">Atidėti</button></div>
+    </div>`:''}
+    ${P.fail?`<div class="choices">${options.map((o,i)=>`<button class="opt choice" data-i="${i}"><span><b>${o.label}</b><small>${o.calc}</small></span>${amtHtml(o.entries)}</button>`).join('')}</div>`:''}`;
+  }
+  const behind = SERVER.day - S.done;
+  app.innerHTML = `
+  ${behind>1?`<div class="result bad" style="margin:0 0 18px">Atsilieki ${behind-1} d. – greičiau priimk sprendimus!</div>`:''}
+  <div class="day-grid">
+    <div class="stack">
+      <article class="sticky day-note">
+        <div class="dn-head">${sceneHtml(ev.d)}<div class="dn-title">
+        <div class="weekday">${weekday(ev.d)}</div>
+        <div class="date">${String(ev.d).padStart(2,'0')}.04.2027 · Balandžio ${ev.d} d.</div></div></div>
+        <p class="dn-text">${ev.text}</p>
+        ${ev.info?`<p class="dn-info">${val(ev.info,s)}</p>`:''}
+      </article>
+      <section class="card">
+        <h3>Tavo sprendimas</h3>
+        ${body}
+        <div class="row" style="margin-top:16px">
+          ${P&&!P.fail&&!ev.medicine?'<button class="btn line" id="undo">Keisti sprendimą</button>':''}
+          <span class="spacer"></span>
+          ${P&&!P.fail?`<button class="btn mint" id="confirm" ${ev.savings&&!P.saved?'disabled':''}>Patvirtinti</button>`:''}
+        </div>
+        <div class="note" style="margin-top:12px">${ev.cat[0]}: ${ev.cat[1]}</div>
+        ${srcLinks(ev.src)}
+      </section>
+    </div>
+    <aside class="side">
+      ${lspHtml(innerWidth<760)}
+      <div class="sticky r"><h3>Sugebėjimai</h3><p style="margin:0">${val(ev.skill,s)}</p></div>
+      ${receiptHtml(false)}
+    </aside>
+  </div>`;
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i, options));
+  if($('#undo')) $('#undo').onclick=()=>{ S.ledger=S.ledger.filter(e=>e.d!==ev.d||e.lot); S.pending=null; saveLocal(); renderStudent(); };
+  if($('#confirm')) $('#confirm').onclick=()=>{
+    const o=options[S.pending.i]; S.log=S.log||{}; S.log[ev.d]=o?o.label:''; S.done++; S.pending=null; computeBadges(); saveLocal();
+    push(`${ev.d} d.: ${o?o.label:''}`); renderStudent(); scrollTo({top:0,behavior:'smooth'});
+  };
+  if($('#saveBtn')) $('#saveBtn').onclick=()=>{
+    const v=Math.round((parseFloat($('#saveAmt').value)||0)*100)/100;
+    if(v<0){toast('Suma negali būti neigiama');return}
+    if(v>balance()){toast('Negali atidėti daugiau, nei turi sąskaitoje');return}
+    if(v>0) S.ledger.push({d:ev.d,cat:'taupymas',amt:-v,note:'Atidėta taupymui'});
+    S.pending.saved=true; S.pending.shown=S.ledger.filter(e=>e.d===ev.d&&!e.lot); saveLocal(); renderStudent();
+  };
+}
+
+function choose(i, options){
+  const ev=EVENTS[S.done], o=options[i];
+  o.entries.forEach(e=>S.ledger.push({d:ev.d,...e}));
+  const tries=(S.pending&&S.pending.tries||0)+1;
+  const fail = ev.medicine ? Math.random() >= o.p : false;
+  S.pending={i, fail, tries, shown:S.ledger.filter(e=>e.d===ev.d&&!e.lot)};
+  saveLocal(); renderStudent();
+}
+
+function profileLine(){
+  const names = PAIRS.map(p=>[p.a,p.b].find(x=>x[0]===S.choices[p.k])?.[1]).filter(Boolean).join(' · ');
+  const sk = SKILLS.map(s=>`${s.n.replace(/[„“]/g,'')} ${S.skills[s.k]}`).join(', ');
+  return `${names}<br>${sk}`;
+}
+
+function lspHtml(compact){
+  const t=totals(), id=(S.id||'00000000').replace(/[^0-9a-z]/gi,'').slice(-8).toUpperCase();
+  return `<div class="lsp ${compact?'compact':''}">
+    <div class="lsp-head"><span>LIETUVOS STUDENTO PAŽYMĖJIMAS</span><b>LSP</b></div>
+    <div class="lsp-body">
+      <div class="photo">${avatarSVG(S.avatar)}</div>
+      <div>
+        <div class="lsp-f">Vardas</div><div class="lsp-v">${esc(S.name)}</div>
+        <div class="lsp-f">Studijų kryptis</div><div class="lsp-v">${esc(S.field||'—')}</div>
+        <div class="lsp-f">Sąskaitoje</div><div><span class="balance-pill ${t.bal<0?'neg':''}">${eur(t.bal)}</span></div>
+      </div>
+    </div>
+    <div class="lsp-skills">${SKILLS.map(k=>`<span>${k.n.replace(/[„“]/g,'')}<b>${String(S.skills[k.k]).padStart(2,'0')}</b></span>`).join('')}</div>
+    ${(S.badges||[]).length?`<div class="lsp-badges">${badgesHtml(S.badges)}</div>`:''}
+    <div class="barcode"><div class="bars"></div><span class="mono">${id}<br>GALIOJA IKI 2027-08-31</span></div>
+  </div>`;
+}
+
+function receiptHtml(openItems){
+  const t=totals();
+  const ln=(n,v,cls)=>`<div class="ln"><span>${n}</span><span class="${cls||''}">${eur(v)}</span></div>`;
+  const inc=INCOME.map(([k,n])=>[n,catTotal(k)]).filter(x=>x[1]), exp=EXPENSE.map(([k,n])=>[n,-catTotal(k)]).filter(x=>x[1]);
+  return `<div class="receipt-wrap"><div class="receipt">
+    <h3>KASOS ČEKIS</h3>
+    <div class="c">MĖNESIO BIUDŽETAS · BALANDIS 2027<br>${esc(S.name).toUpperCase()}</div>
+    <hr>
+    ${ln('MĖNESIO PRADŽIA',START)}
+    <div class="sec">PAJAMOS</div>
+    ${inc.length?inc.map(([n,v])=>ln(n,v,'pos')).join(''):'<div class="ln"><span>—</span><span>0 €</span></div>'}
+    <div class="sec">IŠLAIDOS</div>
+    ${exp.length?exp.map(([n,v])=>ln(n,-v,'neg')).join(''):'<div class="ln"><span>—</span><span>0 €</span></div>'}
+    ${t.sv?`<div class="sec">TAUPYMAS</div>${ln('Atidėta',t.sv,'pos')}`:''}
+    <hr>
+    <div class="ln"><span>PAJAMOS IŠ VISO</span><span class="pos">${eur(t.inc)}</span></div>
+    <div class="ln"><span>IŠLAIDOS IŠ VISO</span><span class="neg hl">${eur(-t.exp)}</span></div>
+    <div class="ln tot"><span>LIKO SĄSKAITOJE</span><span class="${t.bal>=0?'pos':'neg hl'}">${eur(t.bal)}</span></div>
+    <div class="ln tot"><span>SU SANTAUPOMIS</span><span class="${t.total>=0?'pos':'neg hl'}">${eur(t.total)}</span></div>
+    ${S.ledger.length?`<details ${openItems?'open':''}><summary>Visi įrašai (${S.ledger.length})</summary>${S.ledger.map(e=>`<div class="ln"><span>${String(e.d).padStart(2,'0')}.04 ${esc(e.note)}</span><span class="${e.amt>0?'pos':'neg'}">${e.amt>0?'+':''}${eur(e.amt)}</span></div>`).join('')}</details>`:''}
+    <div class="c" style="margin-top:12px">AČIŪ, KAD PLANUOJATE!<br>* * *</div>
+  </div></div>`;
+}
+
+function discussionHtml(){
+  return `<div class="grid2" style="margin-top:18px">
+    <div class="sticky"><h2>Aptarkime</h2>
+      <p>Ar pavyko mėnesį baigti su didesniu pinigų kiekiu sąskaitoje?</p>
+      <p><b>Ką darysi su likusiais pinigais?</b></p>
+      <p style="margin:0"><b>Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?</b></p>
+    </div>
+    <div class="sticky r"><h2>Ką mato mokiniai</h2>
+      <p style="margin:0">Savo galutinę sumą ir vietą klasėje, išlaidų struktūrą, kasos čekį su visais įrašais, savo LSP pažymėjimą ir žemiau esantį „finansinių draugų“ sąrašą su paaiškinimais ir nuorodomis.</p>
+    </div>
+  </div>${friendsHtml()}`;
+}
+
+function friendsHtml(){
+  return `<div class="card" style="margin-top:14px">
+    <h2>Geriausi studento finansiniai draugai</h2>
+    <ul class="friends">${FRIENDS.map(f=>`<li><span>${f.n}</span>${tip(`${esc(f.d)}<br><a href="${f.u}" target="_blank" rel="noopener">Plačiau: ${esc(f.t)}</a>`)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+let LB = null;
+function renderEnd(){
+  const t=totals(), diff=t.total-START;
+  const exp = EXPENSE.map(([k,n])=>[n,-catTotal(k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const max = exp[0]?exp[0][1]:1;
+  const showRank = SERVER.day>LAST_DAY && LB;
+  const place = showRank ? LB.findIndex(x=>x.id===S.id)+1 : 0;
+  app.innerHTML = `
+  <section class="hero">
+    <div class="row" style="gap:18px;align-items:center">
+      <span class="av-sm" style="width:110px;height:110px">${avatarSVG(S.avatar)}</span>
+      <div style="flex:1;min-width:200px">
+        <span class="tag">Penktadienis, balandžio 30 d. · Mėnesio pabaiga</span>
+        <h1 style="margin-top:10px">${esc(S.name)}</h1>
+        <div style="opacity:.8;font-size:14px">Iš viso turi (sąskaita + santaupos)</div>
+        <div class="big">${eur(t.total)}</div>
+        <p style="margin:8px 0 0">${diff>=0?`Mėnesį baigei su <b>${eur(diff)}</b> daugiau, nei pradėjai.`:`Mėnesį baigei su <b>${eur(-diff)}</b> mažiau, nei pradėjai.`}</p>
+        ${showRank&&place?`<p style="margin:6px 0 0;font-size:20px"><b>${place} vieta</b> iš ${LB.length}</p>`:`<p style="opacity:.75;margin:6px 0 0">Vietą klasėje pamatysi, kai mokytojas paskelbs rezultatus.</p>`}
+      </div>
+    </div>
+  </section>
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><div class="lbl">Mėnesio pradžia</div><div class="v">${eur(START)}</div></div>
+    <div class="stat"><div class="lbl">Pajamos</div><div class="v" style="color:var(--good)">+${eur(t.inc)}</div></div>
+    <div class="stat"><div class="lbl">Išlaidos</div><div class="v" style="color:var(--bad)">−${eur(t.exp)}</div></div>
+    <div class="stat"><div class="lbl">Sutaupyta</div><div class="v">${eur(t.sv)}</div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h2>Kur išleidai daugiausia</h2>
+      ${exp.length?exp.map(([n,v])=>`<div style="margin-bottom:10px"><div class="row" style="font-size:15px"><span>${n}</span><span class="spacer"></span><b>${eur(v)}</b><span class="mono" style="width:48px;text-align:right">${Math.round(v/t.exp*100)} %</span></div><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join(''):'<p>Šį mėnesį nieko neišleidai.</p>'}
+    </div>
+    <div class="sticky r"><h2>Aptarkime</h2>
+      <p>Ar pavyko mėnesį baigti su didesniu pinigų kiekiu sąskaitoje?</p>
+      <p><b>Ką darysi su likusiais pinigais?</b></p>
+      <p style="margin:0"><b>Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?</b></p>
+    </div>
+  </div>
+  ${(S.badges||[]).length?`<div class="card" style="margin-top:22px"><h2>Tavo ženkliukai</h2><div class="badge-list">${S.badges.map(id=>`<div class="badge-item">${badgeSVG(id,44)}<div><b>${BADGE[id].n}</b><div class="note">${BADGE[id].d}</div></div></div>`).join('')}</div></div>`:''}
+  ${lotteryNote()}
+  ${friendsHtml()}
+  <div class="grid2" style="margin-top:6px">${receiptHtml(true)}<div style="margin-top:20px">${lspHtml(false)}</div></div>`;
+}
+
+/* =========================================================
+   ŽENKLIUKAI, LOTERIJA, BALSAVIMAI, REITINGAS
+   ========================================================= */
+const LOTTERY_PRICE = 3;
+const DIY = ['Susilopyti senus','Nusikirpti pačiam','Susitaisyti pačiam','Pačio pagaminta dovana','Iškepti pyragą','Pasigaminti namuose','Atsinešti iš namų'];
+const BADGES = [
+  {id:'saver',   n:'Taupytojas',      d:'Atidėjo taupymui bent 100 €.', c:'#7FE3C7', g:'€'},
+  {id:'spender', n:'Išlaidūnas',      d:'Per mėnesį išleido daugiau nei 1000 €.', c:'#FF6B6B', g:'$'},
+  {id:'fun',     n:'Pramogautojas',   d:'Pramogoms išleido bent 120 €.', c:'#FCE38A', g:'♫'},
+  {id:'scholar', n:'Stipendininkas',  d:'Gavo bent 2 stipendijas.', c:'#9ED8F0', g:'★'},
+  {id:'worker',  n:'Uždarbiautojas',  d:'Ėmėsi papildomo darbo šeštadienį.', c:'#FFB37A', g:'+'},
+  {id:'handy',   n:'Auksinės rankos', d:'Bent 3 kartus ką nors pasigamino ar susitaisė pats.', c:'#FCE38A', g:'✂'},
+  {id:'minimal', n:'Minimalistas',    d:'Bent 10 dienų neišleido nė cento.', c:'#F7F5EF', g:'0'},
+  {id:'planner', n:'Planuotojas',     d:'Nuomą ar sąskaitas sumokėjo laiku ir visą mėnesį neturėjo neigiamo likučio.', c:'#9ED8F0', g:'✓'},
+  {id:'gambler', n:'Azartininkas',    d:'Nusipirko bent 5 loterijos bilietus.', c:'#FF6B6B', g:'?'},
+  {id:'lucky',   n:'Laimės kūdikis',  d:'Laimėjo loteriją.', c:'#7FE3C7', g:'♣'},
+  {id:'red',     n:'Raudonoje zonoje',d:'Sąskaitos likutis nukrito žemiau nulio.', c:'#FF6B6B', g:'!'}
+];
+const BADGE = Object.fromEntries(BADGES.map(b=>[b.id,b]));
+function badgeSVG(id, size){
+  const b=BADGE[id]; if(!b) return '';
+  return `<svg width="${size||34}" height="${(size||34)*1.15}" viewBox="0 0 40 46" role="img" aria-label="${b.n}"><path d="M11 30 L7 45 L14 41 L18 46 L20 32Z M29 30 L33 45 L26 41 L22 46 L20 32Z" fill="#192D35"/><circle cx="20" cy="18" r="16" fill="${b.c}" stroke="#192D35" stroke-width="3"/><circle cx="20" cy="18" r="11" fill="none" stroke="#192D35" stroke-width="1.2" stroke-dasharray="2 2"/><text x="20" y="23.5" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="15" fill="#192D35">${b.g}</text></svg>`;
+}
+function badgeChip(id){ const b=BADGE[id]; return b?`<span class="badge" title="${esc(b.n)}: ${esc(b.d)}">${badgeSVG(id,26)}</span>`:''; }
+function badgesHtml(ids){ return (ids||[]).map(badgeChip).join(''); }
+
+function computeBadges(){
+  const t=totals(), have=new Set(S.badges||[]), cnt=f=>S.ledger.filter(f).length;
+  const zeroDays = Array.from({length:S.done},(_,i)=>i+1).filter(d=>!S.ledger.some(e=>e.d===d && e.amt<0)).length;
+  const diy = Object.values(S.log||{}).filter(l=>DIY.includes(l)).length;
+  const rules = {
+    saver: t.sv>=100, spender: t.exp>1000, fun: -catTotal('pramogos')>=120,
+    scholar: cnt(e=>e.cat==='stipendija' && e.amt>0)>=2, worker: cnt(e=>e.note==='Papildomas darbas')>0,
+    handy: diy>=3, minimal: zeroDays>=10, gambler: (S.tickets||0)>=5, lucky: !!S.lotteryClaimed, red: t.bal<0,
+    planner: S.done>=LAST_DAY && ['Sumokėti laiku','Taupyti šildymą ir elektrą','Prisidėti prie komunalinių','Nieko nemokėti','Nupirkti šeimai produktų'].includes((S.log||{})[3]) && !S.everRed
+  };
+  if(t.bal<0) S.everRed=true;
+  const fresh=[];
+  for(const b of BADGES) if(rules[b.id] && !have.has(b.id)){ have.add(b.id); fresh.push(b.id); }
+  S.badges=[...have];
+  fresh.forEach((id,i)=>setTimeout(()=>toast(`Gavai ženkliuką „${BADGE[id].n}“!`), 400+i*2700));
+  return fresh;
+}
+
+/* =========================================================
+   DIENŲ ILIUSTRACIJOS (SVG, be išorinių failų)
+   ========================================================= */
+const SC = (()=>{
+  const N='#192D35', W='#F7F5EF', M='#7FE3C7', C='#FF6B6B', Y='#FCE38A', B='#9ED8F0', O='#FFB37A', K='#F2C6A0', G='#DCD8CC';
+  const R=(x,y,w,h,f=W,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+  const Ci=(x,y,r,f=W)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+  const P=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
+  const T=(x,y,t,s=16,f=N,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" stroke="none" text-anchor="${a}" font-family="Space Mono,monospace" font-weight="700">${t}</text>`;
+  const coin=(x,y,r=13)=>Ci(x,y,r,Y)+T(x,y+r*0.42,'€',r*1.15);
+  const sky=(f=B)=>R(-2,-2,324,184,f);
+  const ground=(y=150,f=M)=>R(-2,y,324,40,f);
+  const floor=(y=150)=>R(-2,y,324,40,G);
+  const cloud=(x,y)=>P(`M${x} ${y}h44a12 12 0 0 0-12-14a14 14 0 0 0-24-4a10 10 0 0 0-8 18z`,W);
+  const sun=(x,y)=>Ci(x,y,16,Y)+P(`M${x} ${y-26}v-6M${x} ${y+26}v6M${x-26} ${y}h-6M${x+26} ${y}h6M${x-19} ${y-19}l-4-4M${x+19} ${y-19}l4-4`);
+  const person=(x,y,shirt=M,hair=N)=>P(`M${x-22} ${y+46}v-12a22 18 0 0 1 44 0v12z`,shirt)+Ci(x,y,16,K)+P(`M${x-16} ${y-2}a16 16 0 0 1 32 0q-8-8-16-6q-8-2-16 6z`,hair)+Ci(x-6,y+2,1.6,N)+Ci(x+6,y+2,1.6,N)+P(`M${x-5} ${y+8}q5 4 10 0`);
+  const plate=(x,y,f=O)=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="9" fill="${W}"/><ellipse cx="${x}" cy="${y-3}" rx="13" ry="5" fill="${f}"/>`;
+  const table=(y=128)=>R(30,y,260,12,O,2)+P(`M60 ${y+12}v30M260 ${y+12}v30`);
+  const cal=(x,y,d,top=C)=>R(x,y,48,50,W,3)+R(x,y,48,14,top,3)+T(x+24,y+42,d,22)+P(`M${x+12} ${y-5}v10M${x+36} ${y-5}v10`);
+  const phone=(x,y,f=B)=>R(x,y,44,78,N,7)+R(x+5,y+9,34,56,f,2)+Ci(x+22,y+71,2.5,W);
+  const car=(x,y,f=C)=>P(`M${x} ${y+30}v-14l14-4l16-16h42l18 16l14 4v14z`,f)+P(`M${x+34} ${y-2}h36l13 12h-58z`,B)+Ci(x+26,y+32,10,N)+Ci(x+26,y+32,4,W)+Ci(x+92,y+32,10,N)+Ci(x+92,y+32,4,W);
+  const lines=(x,y,n,w,gap=10)=>Array.from({length:n},(_,i)=>P(`M${x} ${y+i*gap}h${w-(i%2)*w*0.3}`)).join('');
+  const steam=(x,y)=>P(`M${x} ${y}q-6-8 0-16q6-8 0-16M${x+12} ${y}q-6-8 0-16q6-8 0-16`);
+  const book=(x,y,w,h,f)=>R(x,y,w,h,f,2)+P(`M${x+6} ${y}v${h}`);
+  const S = {
+    1:()=>floor()+R(40,30,80,120,W,4)+P('M40 70h80M50 100h60M50 125h60')+R(120,30,46,120,W,4)+P('M128 50v20')+R(62,108,14,16,O)+R(204,92,80,40,M,3)+P('M196 80h12l8 52h60l6-36h-70')+Ci(222,140,7,W)+Ci(268,140,7,W)+T(244,118,'?',22),
+    2:()=>sky()+cloud(230,40)+P('M10 120v-50l20-20l20 20v50M60 120v-70h40v70M110 120v-40l16-30l16 30v40M200 120v-56h50v56M260 120v-80l14-20l14 20v80',W)+P('M24 90h12M74 70h12M74 94h12M212 80h10M228 80h10M268 70h12')+table(124)+plate(115,120)+plate(205,120,M),
+    3:()=>sky(Y)+P('M40 150v-70l70-50l70 50v70z',W)+R(92,104,36,46,M)+Ci(120,128,3,N)+R(58,92,24,22,B)+R(138,92,24,22,B)+R(200,62,88,58,W,3)+P('M200 62l44 32l44-32')+T(244,112,'€',26,C)+cal(238,122,'3'),
+    4:()=>R(-2,-2,324,184,W)+floor(140)+R(40,96,240,44,G,3)+P('M40 96h240')+Ci(100,96,22,N)+Ci(220,96,22,N)+R(76,56,48,40,C,4)+P('M70 56h60M92 46h16')+steam(94,40)+P('M196 92h48l14-8',O)+`<ellipse cx="220" cy="90" rx="24" ry="6" fill="${O}"/>`+cal(258,20,'S',M),
+    5:()=>sky(M)+phone(70,40)+P('M84 70h4v-6M94 70h4v-12M104 70h4v-18M114 70h4v-24',N)+R(150,30,110,130,W,2)+T(205,56,'SĄSKAITA',13)+lines(166,76,4,78,14)+R(166,128,78,20,Y)+T(205,143,'€ ?',14),
+    6:()=>R(-2,-2,324,184,'#5A6E78')+R(20,20,90,70,B,3)+Ci(84,44,10,Y)+P('M65 20v70M20 55h90')+R(20,110,150,30,W,6)+R(16,100,20,46,O,3)+Ci(54,116,12,K)+P('M60 130h100',M)+Ci(240,80,40,Y)+Ci(240,80,32,W)+P('M240 80v-20M240 80l14 10')+P('M206 46l-12-12M274 46l12-12')+T(240,152,'08:47',20,Y),
+    7:()=>sky()+sun(270,40)+ground(140)+P('M-2 160h324',W)+R(40,70,12,40,N,3)+R(108,70,12,40,N,3)+R(52,84,56,12,G)+P('M170 120q10-30 40-30h20l10 12h40q10 0 10 14v6h-120z',C)+P('M170 126h120',W)+P('M200 100l6 8M212 98l6 8M224 98l6 8'),
+    8:()=>sky(N)+`<g stroke="${Y}">`+P('M40 30l6 12M80 20l-4 10M250 24l8 8M290 60l-10 4M150 16v10M300 110l-8 4')+`</g><g stroke="${M}">`+P('M26 70l8 4M120 24l4 10M220 20l-6 8M280 140l8-6')+'</g>'+R(30,70,80,100,W,3)+T(70,124,'10',36,M)+lines(44,140,2,52,12)+`<g transform="rotate(-14 190 110)">`+P('M170 70h40l-6 80h-28z',Y)+P('M173 92h34',W)+'</g>'+`<g transform="rotate(14 250 110)">`+P('M230 70h40l-6 80h-28z',M)+P('M233 92h34',W)+'</g>'+`<g stroke="${Y}">`+P('M220 50v-14M206 56l-8-10M234 56l8-10')+'</g>',
+    9:()=>sky(Y)+P('M120 40h80v30a40 40 0 0 1-80 0z',Y)+P('M120 50h-20a16 16 0 0 0 20 26M200 50h20a16 16 0 0 1-20 26')+R(150,110,20,16,Y)+R(130,126,60,18,O,2)+P('M100 150h120')+T(160,76,'1',28)+coin(60,110)+coin(80,132)+coin(250,104)+coin(266,130),
+    10:()=>R(-2,-2,324,184,N)+R(40,20,240,90,W,3)+P('M120 50l40 30l30-20l40 34H80z',B)+Ci(240,46,10,Y)+P('M20 130h280v40H20z',C)+P('M60 130v40M100 130v40M140 130v40M180 130v40M220 130v40M260 130v40')+P('M250 120l6-26h28l6 26z',W)+P('M256 94q4-10 10-2q6-10 12 0q6-8 8 2',Y),
+    11:()=>R(-2,-2,324,184,W)+floor(136)+P('M30 136h260')+P('M200 136l20-70h10l-10 70M210 66l30-10l10 14z',Y)+P('M232 72l-10 20',Y)+book(40,110,90,14,C)+book(46,96,80,14,M)+book(52,82,70,14,B)+P('M140 136v-6h70v6z',G)+R(146,96,58,34,N,3)+R(150,100,50,26,B),
+    12:()=>sky(M)+R(60,30,200,120,W,3)+R(70,40,180,100,'none',2)+T(160,70,'DIPLOMAS',16)+lines(100,90,3,120,12)+Ci(226,124,16,Y)+P('M218 136l-6 22l14-8l14 8l-6-22',C)+T(226,130,'★',14)+coin(40,150)+coin(282,40),
+    13:()=>sky()+ground(140)+car(30,96)+R(220,50,50,90,C,4)+R(228,60,34,20,W)+P('M270 70h14v40q0 10-10 10',)+Ci(160,48,26,W)+P('M140 56a22 22 0 0 1 40 0')+P('M160 56l-14-8',C)+T(140,72,'E',10)+T(180,72,'F',10),
+    14:()=>R(-2,-2,324,184,Y)+R(30,110,260,14,O,2)+R(50,74,110,40,G,4)+plate(80,98,M)+plate(130,98,C)+R(196,80,70,34,M,6)+P('M196 92h70')+P('M214 70q10-10 0-20M234 70q10-10 0-20')+T(230,140,'12:30',18),
+    15:()=>sky(G)+floor(140)+P('M30 128v-14l14-4l16-16h42l18 16l14 4v14z',C)+P('M104 94l30-34',W)+Ci(56,130,10,N)+Ci(122,130,10,N)+`<g transform="rotate(-40 210 100)">`+R(160,92,90,16,W,8)+Ci(256,100,18,W)+R(256,93,22,14,G)+'</g>'+P('M282 24l26 46h-52z',Y)+T(282,64,'!',20),
+    16:()=>sky()+P('M0 40q40 20 80 0q40 20 80 0q40 20 80 0q40 20 80 0')+P('M20 46l6 12l6-10M100 46l6 12l6-10M180 46l6 12l6-10M260 46l6 12l6-10',C)+R(40,110,240,40,O,2)+P('M40 150v30M280 150v30')+person(120,62,M)+person(200,62,Y,O)+P('M148 104v-24',N)+Ci(148,76,5,N),
+    17:()=>R(-2,-2,324,184,W)+P('M20 20h280',N)+P('M90 20v12M90 32l-40 22h80z')+P('M50 54l-20 20l14 12l10-8v60h72v-60l10 8l14-12l-20-20q-20 10-40 0z',Y)+Ci(66,78,8,'#E8C860')+Ci(114,78,8,'#E8C860')+P('M230 20v12M230 32l-40 22h80z')+P('M196 54h68l6 100h-28l-12-70l-12 70h-28z',B)+P('M210 120l10 6l-8 6',W),
+    18:()=>sky(M)+R(200,20,90,120,W,45)+R(208,28,74,104,B,40)+person(245,62,O,N)+P('M196 140h98')+Ci(60,120,14,W)+Ci(100,120,14,W)+P('M68 110l60-80M92 110l-40-60')+R(130,60,50,10,N,2)+P('M136 70v10M144 70v10M152 70v10M160 70v10M168 70v10'),
+    19:()=>sky(Y)+R(60,60,200,96,O,8)+R(60,60,200,26,C,8)+R(220,94,50,30,Y,6)+Ci(236,109,5,N)+R(90,30,120,50,M,2)+T(150,62,'ALGA',18)+R(110,40,120,46,M,2)+T(170,70,'€€€',16)+coin(40,150)+coin(284,40),
+    20:()=>floor()+P('M100 60h120l-10 90h-100z',O)+P('M130 60q30-30 60 0')+P('M120 60l-8-30l12 4l4-14l8 14l10-10l-2 36',M)+R(180,20,14,50,Y,7)+Ci(150,52,12,C)+R(40,110,40,40,W,3)+P('M40 122h40'),
+    21:()=>sky(C)+R(118,26,84,140,N,10)+R(126,36,68,114,B,4)+P('M150 60l14 22l-20 14l26 18l-10 30M164 82l20-10M144 96l-14 14',W)+Ci(160,158,3,W)+P('M60 60l-14-14M260 60l14-14M60 140l-14 14M260 140l14 14'),
+    22:()=>sky()+ground(150)+person(80,80,M)+person(160,84,Y,O)+person(240,80,B)+P('M144 26q16-20 32 0q0 18-16 26q-16-8-16-26z',C)+P('M110 50l14-10M210 50l-14-10'),
+    23:()=>R(-2,-2,324,184,N)+Ci(270,36,16,Y)+Ci(276,30,14,N)+Ci(110,100,64,O)+Ci(110,100,54,Y)+P('M110 100l50 34a64 64 0 0 1-30 26z',N)+Ci(90,80,8,C)+Ci(130,86,8,C)+Ci(96,120,8,C)+Ci(240,110,40,W)+P('M240 110v-26M240 110h20')+T(240,170,'20:00',16,Y),
+    24:()=>R(-2,-2,324,184,W)+floor(146)+P('M40 146v-60a10 10 0 0 1 20 0v20h150v-20a10 10 0 0 1 20 0v60z',M)+R(60,106,150,20,B,4)+R(250,110,30,36,C,2)+P('M265 110q-20-30 0-50q20 20 0 50',M)+R(80,90,40,18,Y,8)+R(226,126,22,20,W,3)+steam(232,118),
+    25:()=>sky(Y)+R(50,80,90,70,C,3)+R(40,66,110,18,C,3)+P('M95 66v84',Y)+P('M95 66q-30-30-30 0zM95 66q30-30 30 0z',Y)+R(190,100,90,50,W,4)+P('M190 116q12 10 22 0q12 10 22 0q12 10 22 0q12 10 24 0',M)+P('M210 100v-20M235 100v-20M260 100v-20')+P('M210 72q-4-6 0-10q4 4 0 10M235 72q-4-6 0-10q4 4 0 10M260 72q-4-6 0-10q4 4 0 10',C),
+    26:()=>sky(G)+cloud(40,40)+cloud(200,30)+P('M50 50l-6 14M64 50l-6 14M210 40l-6 14M226 40l-6 14',B)+R(60,90,22,70,W,11)+Ci(71,148,14,C)+P('M71 140v-40',C)+R(130,90,50,66,W,4)+R(126,80,58,14,O,3)+T(155,132,'+',30,C)+R(220,100,70,56,B,4)+P('M240 100q15-24 30 0',W),
+    27:()=>sky()+ground(140)+P('M180 140v-50l50-40l50 40v50z',Y)+P('M220 106q10-10 10 2q0 10-10 16q-10-6-10-16q0-12 10-2z',C)+R(10,90,120,46,C,8)+R(20,98,24,18,B)+R(52,98,24,18,B)+R(84,98,24,18,B)+Ci(36,138,9,N)+Ci(104,138,9,N)+P('M140 160h40',W),
+    28:()=>sky(M)+R(40,90,60,60,O,2)+R(60,50,60,60,O,2)+P('M40 104h60M60 64h60')+R(160,40,40,110,N,4)+Ci(180,70,14,G)+Ci(180,118,22,G)+R(230,60,60,80,W,4)+P('M260 60v-10h0')+R(244,72,32,24,Y)+T(260,122,'STAFF',11),
+    29:()=>R(-2,-2,324,184,B)+floor(140)+P('M40 140v-70q0-10 10-10h20q10 0 10 10v70z',M)+R(50,46,20,14,W)+P('M110 112h100l16 10l-16 10h-100l6-10z',W)+R(226,114,14,16,C,2)+T(160,127,'PASTA',11)+R(250,70,60,70,Y,3)+T(280,112,'AB',16),
+    lot:()=>sky(N)+`<g transform="rotate(-8 120 90)">`+R(50,50,140,80,Y,4)+P('M80 50v80',)+T(135,86,'LOTO',18)+T(135,112,'3 €',16,C)+'</g>'+`<g transform="rotate(10 220 100)">`+R(170,64,120,70,M,4)+P('M196 64v70')+T(243,106,'№ 07',16)+'</g>'+`<g stroke="${Y}">`+P('M40 30l6 10M280 30l-6 10M160 20v12M300 150l-10-4M20 150l10-4')+'</g>',
+    30:()=>sky(Y)+R(40,30,80,120,N,6)+R(50,40,60,26,M,2)+T(104,60,'?',16,N,'end')+[0,1,2].map(r=>[0,1,2].map(c=>R(50+c*21,76+r*22,16,16,W,2)).join('')).join('')+R(150,26,80,130,W,0)+P('M150 156l10-8l10 8l10-8l10 8l10-8l10 8l10-8l10 8',W)+lines(162,48,6,56,14)+P('M240 120a34 26 0 1 1 60 6l6 10l-10 4v14h-12v-8h-30v8h-12v-14l-8-10z',C)+P('M264 96h14')+Ci(288,112,2,N)
+  };
+  return d => S[d] ? `<svg class="scene-svg" viewBox="0 0 320 180" role="img" aria-label="Dienos iliustracija" stroke="${N}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${S[d]()}</svg>` : '';
+})();
+function sceneHtml(d){ const s=SC(d); return s?`<figure class="scene">${s}</figure>`:''; }
+
+/* loterija */
+function renderLottery(){
+  const max = Math.max(0, Math.floor(balance()/LOTTERY_PRICE));
+  app.innerHTML = `
+  <div class="day-grid">
+    <div class="stack">
+      <article class="sticky day-note">
+        <div class="dn-head">${sceneHtml('lot')}<div class="dn-title">
+        <div class="weekday">Netikėtumų kortelė!</div>
+        <div class="date">${String(SERVER.lotteryDay).padStart(2,'0')}.04.2027 · ${weekday(SERVER.lotteryDay)}</div></div></div>
+        <p style="font-size:18px">Prie parduotuvės kasos pamatai loterijos bilietus. Vienas bilietas kainuoja <b class="mono">${eur(LOTTERY_PRICE)}</b>.</p>
+        <p style="margin:0"><b>Žaidimo sąlyga:</b> pagrindinį prizą laimės tik <b>vienas</b> mokinys iš visų žaidžiančių. Prizas – <b>80 %</b> visų klasėje nupirktų bilietų sumos. Kuo daugiau bilietų nusipirksi, tuo didesnė tikimybė laimėti, bet už bilietus sumokėti pinigai negrąžinami. Laimėtojas paaiškės kitą dieną.</p>
+      </article>
+      <section class="card">
+        <h3>Kiek bilietų pirksi?</h3>
+        <div class="row"><input type="number" id="tickets" min="0" max="${max}" step="1" inputmode="numeric" value="0" style="max-width:140px"><span class="mono" id="tcost">= 0 €</span></div>
+        <p class="note" style="margin-top:8px">Daugiausia gali nusipirkti ${max} bil. (tiek, kiek leidžia sąskaitos likutis).</p>
+        <div class="row" style="margin-top:12px"><button class="btn line" id="noLot">Nepirkti</button><span class="spacer"></span><button class="btn mint" id="buyLot">Pirkti bilietus</button></div>
+      </section>
+    </div>
+    <aside class="side">${lspHtml(innerWidth<760)}${receiptHtml(false)}</aside>
+  </div>`;
+  const inp=$('#tickets'); inp.oninput=()=>{ const n=Math.max(0,Math.floor(+inp.value||0)); $('#tcost').textContent='= '+eur(n*LOTTERY_PRICE); };
+  const finish=n=>{
+    n=Math.max(0,Math.min(max,Math.floor(n||0)));
+    if(n>0) S.ledger.push({d:SERVER.lotteryDay,cat:'pramogos',amt:-n*LOTTERY_PRICE,note:`Loterijos bilietai (${n})`,lot:true});
+    S.tickets=n; S.lotteryDone=true; computeBadges(); saveLocal(); push(n?`Loterija: ${n} bil.`:'Loterija: nepirko'); renderStudent();
+  };
+  $('#noLot').onclick=()=>finish(0);
+  $('#buyLot').onclick=()=>{ const n=Math.floor(+inp.value||0); if(n>max){ toast('Tiek bilietų nusipirkti neužtenka pinigų.'); return; } finish(n); };
+}
+function checkLottery(){
+  const L=SERVER.lottery; if(!L || S.lotterySeen || !S.ready) return;
+  S.lotterySeen=true;
+  if(L.winnerId && L.winnerId===S.id){
+    S.ledger.push({d:SERVER.lotteryDay,cat:'kitos',amt:L.prize,note:'Loterijos laimėjimas',lot:true}); S.lotteryClaimed=true; computeBadges();
+    toast(`Sveikinam! Laimėjai loteriją: +${eur(L.prize)}!`); push('Laimėjo loteriją');
+  } else if(L.winnerId) toast(`Loteriją laimėjo ${L.winnerName}: ${eur(L.prize)}!`);
+  saveLocal();
+}
+function lotteryNote(){
+  const L=SERVER.lottery; if(!L) return '';
+  return `<div class="sticky r"><h3>Loterijos rezultatai</h3><p style="margin:0">${L.winnerId?`Pagrindinį prizą <b class="mono">${eur(L.prize)}</b> laimėjo <b>${esc(L.winnerName)}</b>${L.winnerId===S.id?' – tai tu! 🎉':''}. Iš viso nupirkta ${L.tickets} bil. už ${eur(L.pot)}.`:'Niekas nepirko loterijos bilietų.'}</p></div>`;
+}
+
+/* balsavimas mokinio telefone */
+function addPoll(){
+  const old=$('#pollBox'); if(old) old.remove();
+  const P=SERVER.poll; if(!P || !P.open || !S || !S.id) return;
+  const voted = S.votes && S.votes[P.id]!==undefined;
+  const box=document.createElement('div'); box.id='pollBox'; box.className='sticky'; box.style.margin='0 0 22px';
+  box.innerHTML = `<h3>Balsavimas</h3><p style="font-size:18px;font-weight:700">${esc(P.q)}</p>` + (voted
+    ? `<p style="margin:0">Tavo balsas priimtas: <b>${esc(P.o[S.votes[P.id]])}</b>. Rezultatus parodys mokytojas.</p>`
+    : `<div class="choices">${P.o.map((o,i)=>`<button class="opt" data-v="${i}"><b>${esc(o)}</b></button>`).join('')}</div>`);
+  app.prepend(box);
+  box.querySelectorAll('button[data-v]').forEach(b=>b.onclick=async()=>{
+    try{ const r=await api('vote', S.id, P.id, +b.dataset.v); if(r&&r.error){ toast(r.error); return; } S.votes=S.votes||{}; S.votes[P.id]=+b.dataset.v; saveLocal(); addPoll(); }catch(e){ toast('Nepavyko išsiųsti balso.'); }
+  });
+}
+
+/* reitingas */
+function rankLists(list){
+  const r=[...list].sort((a,b)=>b.total-a.total);
+  return {top:r.slice(0,5), bottom:r.slice(Math.max(5, r.length-5)).reverse().slice(0,5).filter(x=>!r.slice(0,5).includes(x))};
+}
+function rankHtml(list, title){
+  const {top,bottom}=rankLists(list);
+  const row=(s,i)=>`<div class="ln"><span><b class="mono">${i}.</b> <span class="av-sm" style="width:30px;height:30px">${avatarSVG(s.avatar)}</span> ${esc(s.name)} ${badgesHtml(s.badges)}</span><b class="mono">${eur(s.total)}</b></div>`;
+  return `<div class="card rankcard"><h2>${title}</h2><div class="grid2">
+    <div><h3 class="pos-h">Daugiausiai pinigų</h3>${top.map((s,i)=>row(s,i+1)).join('')}</div>
+    <div><h3 class="neg-h">Mažiausiai pinigų</h3>${bottom.length?bottom.map((s,i)=>row(s,list.length-i)).join(''):'<p class="note">Per mažai žaidėjų.</p>'}</div>
+  </div></div>`;
+}
+let RANK=null;
+
+/* =========================================================
+   MOKYTOJAS
+   ========================================================= */
+let T = {pin:null, data:null, view:'board', feed:[], seen:{}, lotSeen:false, seenInit:false};
+function renderTeacherLogin(){
+  $('#sub').textContent='Mokytojo valdymo skydas';
+  app.innerHTML = `<div class="card narrow">
+    <h2>Mokytojo valdymo skydas</h2>
+    <p class="muted">Įvesk PIN kodą, kurį nustatei diegdamas žaidimą.${ONLINE?'':' Peržiūros režime PIN – 1234.'}</p>
+    <label class="field"><span>PIN kodas</span><input type="password" id="pin" inputmode="numeric" autocomplete="off"></label>
+    <div class="row end"><button class="btn mint" id="go">Prisijungti</button></div>
+  </div>`;
+  const go=async()=>{ try{ T.data = await api('teacherData', $('#pin').value); T.pin=$('#pin').value; teacherFeed(T.data); try{sessionStorage.setItem('ts2-pin',T.pin)}catch(e){} renderTeacher(); pollTeacher(); }catch(e){ toast(String(e)); } };
+  $('#go').onclick=go; $('#pin').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+
+function studentLink(){ if(T.data.siteUrl) return T.data.siteUrl; const u=T.data.url||''; return u + (u.includes('?')?'&':'?') + 'kodas=' + T.data.code; }
+
+const POLLS = [
+  {q:'Kur, tavo manymu, studentas išleidžia daugiausiai pinigų?', o:['Būstas','Maistas','Pramogos','Transportas']},
+  {q:'Kiek procentų pajamų verta atidėti taupymui?', o:['0 %','10 %','20 %','Daugiau nei 30 %']},
+  {q:'Ar pirktum loterijos bilietą realiame gyvenime?', o:['Taip','Ne','Galbūt']},
+  {q:'Ar verta stengtis kuo daugiau taupyti, jei dėl to atsisakai galimybių?', o:['Taip','Ne','Priklauso nuo situacijos']},
+  {q:'Kuris finansinis draugas tau atrodo naudingiausias?', o:['LSP / ISIC','Stipendijos','Valstybės paskolos','„Erasmus+“ mainai']},
+  {q:'Kaip pirmiausia sumažintum išlaidas, jei pritrūktum pinigų?', o:['Maistas','Pramogos','Transportas','Telefonas ir prenumeratos']}
+];
+function barsHtml(rows, total){
+  const max=Math.max(1,...rows.map(r=>r[1]));
+  return rows.map(([label,n])=>{ const pct= total? Math.round(n/total*100):0;
+    return `<div style="margin-bottom:12px"><div class="row" style="gap:8px"><span style="flex:1;font-weight:500">${esc(label)}</span><b class="mono">${pct} %</b><span class="mono note" style="width:44px;text-align:right">${n}</span></div><div class="bar mintbar"><i style="width:${n/max*100}%"></i></div></div>`; }).join('');
+}
+function choiceStats(st, day){
+  const decided = st.filter(s=>s.log && s.log[day]);
+  const m={}; decided.forEach(s=>{ m[s.log[day]]=(m[s.log[day]]||0)+1; });
+  return {rows:Object.entries(m).sort((a,b)=>b[1]-a[1]), n:decided.length};
+}
+function monthStats(st){
+  const n=st.length; if(!n) return '';
+  const vals=s=>Object.values(s.log||{});
+  const has=(f)=>st.filter(f).length;
+  const rows=[
+    ['Gavo bent vieną stipendiją', has(s=>vals(s).some(v=>/^Gauti .*stipendij/i.test(v)))],
+    ['Gavo didžiausią skatinamąją stipendiją', has(s=>(s.log||{})[12]==='Gauti didžiausią stipendiją')],
+    ['Turi santaupų', has(s=>s.savings>0)],
+    ['Baigė mėnesį su minusu sąskaitoje', has(s=>s.balance<0)],
+    ['Pirko loterijos bilietų', has(s=>s.tickets>0)]
+  ].concat(BADGES.map(b=>[`Ženkliukas „${b.n}“`, has(s=>(s.badges||[]).includes(b.id))]).filter(r=>r[1]>0));
+  return `<div class="card" style="margin-top:22px"><h2>Mėnesio statistika</h2>${rows.map(([l,c])=>{ const pct=Math.round(c/n*100);
+    return `<div style="margin-bottom:12px"><div class="row" style="gap:8px"><span style="flex:1;font-weight:500">${esc(l)}</span><b class="mono">${pct} %</b><span class="mono note" style="width:44px;text-align:right">${c}</span></div><div class="bar mintbar"><i style="width:${pct}%"></i></div></div>`; }).join('')}<p class="note" style="margin:6px 0 0">Procentai skaičiuojami nuo visų ${n} žaidėjų.</p></div>`;
+}
+function pollResults(d){
+  const P=d.poll; if(!P) return null;
+  const counts=P.o.map(()=>0); Object.values(d.votes||{}).forEach(i=>{ if(counts[i]!==undefined) counts[i]++; });
+  return {P, rows:P.o.map((o,i)=>[o,counts[i]]), n:counts.reduce((a,b)=>a+b,0)};
+}
+
+function renderTeacher(){
+  const d=T.data, st=d.students||[], day=d.day;
+  const evDay = Math.min(Math.max(day,1),LAST_DAY);
+  const readyN = st.filter(s=>s.ready).length;
+  const doneN = day>=1 && day<=LAST_DAY ? st.filter(s=>s.done>=day).length : 0;
+  const ranked = [...st].sort((a,b)=>b.total-a.total);
+  const rankDay = day>=5 && day<=LAST_DAY && day%5===0;
+  $('#dayChip').classList.remove('hidden'); $('#dayChip').textContent = day<1?'Nepradėta':day>LAST_DAY?'Rezultatai':`Balandžio ${day} d.`;
+  $('#balChip').classList.remove('hidden'); $('#balChip').classList.add('mint'); $('#balChip').textContent = `Kodas ${d.code}`;
+  $('#prog').style.width = (Math.min(day,LAST_DAY)/LAST_DAY*100)+'%';
+  const ev = EVENTS[evDay-1];
+  const PR = pollResults(d);
+  const cs = day>=1&&day<=LAST_DAY ? choiceStats(st, day) : null;
+  const views = [['board','Mokiniai'],['event', day>LAST_DAY?'Aptarimas':'Dienos įvykis'],['rank','Reitingas']].concat(PR?[['poll','Balsavimo rezultatai']]:[]);
+  if(!views.some(v=>v[0]===T.view)) T.view='board';
+  const statsCard = cs ? `<div class="card"><h2>Balandžio ${day} d. pasirinkimai</h2>${cs.n?barsHtml(cs.rows, cs.n):'<p class="muted" style="margin:0">Dar niekas neapsisprendė.</p>'}<p class="note" style="margin:6px 0 0">Apsisprendė ${cs.n} iš ${st.length}.</p></div>` : '';
+  let right='';
+  if(T.view==='event') right = day>LAST_DAY ? discussionHtml() : day>=1 ? `<article class="sticky day-note wide">${sceneHtml(ev.d)}<div class="weekday">${weekday(ev.d)}</div><div class="date">Balandžio ${ev.d} d.</div><p style="font-size:20px">${ev.text}</p>${typeof ev.info==='string'?`<p>${ev.info}</p>`:''}<div class="calc">${typeof ev.skill==='string'?ev.skill:ev.skill({})}</div><div class="calc">${ev.cat[1]}</div></article><div style="margin-top:22px">${statsCard}</div>` : '<p class="muted">Mėnuo dar neprasidėjo.</p>';
+  else if(T.view==='rank') right = st.length? rankHtml(st, day>LAST_DAY?'Galutinis reitingas':`Reitingas po ${Math.min(day,LAST_DAY)} d.`) : '<p class="muted">Dar nėra žaidėjų.</p>';
+  else if(T.view==='poll' && PR) right = `<div class="card"><div class="note">${PR.P.open?'Balsavimas vyksta':'Balsavimas baigtas'} · balsavo ${PR.n} iš ${st.length}</div><h1 style="font-size:clamp(26px,4vw,38px)">${esc(PR.P.q)}</h1>${barsHtml(PR.rows, PR.n)}</div>`;
+  else right = `
+      ${rankDay?rankHtml(st,`Reitingas po ${day} dienų`):''}
+      <div class="card" ${rankDay?'style="margin-top:22px"':''}>
+        <h2>${day>LAST_DAY?'Galutiniai rezultatai':'Mokiniai'}</h2>
+        ${st.length?`<div style="overflow-x:auto"><table>
+          <thead><tr><th class="rank">#</th><th></th><th>Vardas</th><th>${day>=1&&day<=LAST_DAY?`Bal. ${day} d.`:'Būsena'}</th><th class="n">Iš viso</th></tr></thead>
+          <tbody>${ranked.map((s,i)=>`<tr><td class="rank">${i+1}</td><td><span class="av-sm">${avatarSVG(s.avatar)}</span></td><td><b>${esc(s.name)}</b> ${badgesHtml(s.badges)}<div class="note">${esc(s.last||'')}</div></td>
+            <td>${!s.ready?'<span class="pending">Kuria profilį…</span>':day<1?'<span class="ok">Pasiruošęs</span>':day>LAST_DAY? (s.done>=LAST_DAY?'<span class="ok">Baigė</span>':`<span class="pending">${s.done}/${LAST_DAY}</span>`) : s.done>=day?'<span class="ok">✓ Apsisprendė</span>':`<span class="pending">Galvoja… (${s.done}/${day})</span>`}</td>
+            <td class="n"><b>${eur(s.total)}</b>${s.savings?`<div class="note">santaupos ${eur(s.savings)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Kol kas niekas neprisijungė. Parodykite mokiniams QR kodą.</p>'}
+      </div>
+      ${statsCard?`<div style="margin-top:22px">${statsCard}</div>`:''}
+      ${day>LAST_DAY?monthStats(st)+discussionHtml():''}`;
+  app.innerHTML = `
+  <div class="t-grid">
+    <div class="stack">
+      <div class="card joinbox">
+        <div class="note">Nuskanuok arba įvesk kodą</div>
+        <div id="qr"></div>
+        <div class="code">${d.code}</div>
+        <p style="word-break:break-all;margin-top:10px;font-family:var(--mono);font-weight:700;font-size:${d.shortUrl?'18px':'12px'}">${esc(d.shortUrl||d.siteUrl||d.url||'')}</p>
+      </div>
+      <div class="card">
+        <div class="note">Dabartinė diena</div>
+        <div class="daynum">${day<1?'—':day>LAST_DAY?'Pabaiga':`${day} / ${LAST_DAY}`}</div>
+        ${day>=1&&day<=LAST_DAY?`<div class="meter"><i style="width:${st.length?doneN/st.length*100:0}%"></i></div><div><b>${doneN}</b> iš ${st.length} mokinių jau apsisprendė</div>`:`<p style="margin:6px 0 0">${readyN} iš ${st.length} mokinių pasiruošę</p>`}
+        ${day===d.lotteryDay?'<p class="note" style="margin:8px 0 0">Šiandien mokiniai gauna netikėtumų kortelę – loteriją.</p>':''}
+        <div class="row" style="margin-top:14px">
+          <button class="btn line" id="prev" ${day<1?'disabled':''}>Atgal</button>
+          <span class="spacer"></span>
+          ${day<1?`<button class="btn mint big" id="next">Pradėti mėnesį</button>`:day<LAST_DAY?`<button class="btn mint big" id="next">Kita diena</button>`:day===LAST_DAY?`<button class="btn mint big" id="next">Paskelbti rezultatus</button>`:''}
+        </div>
+      </div>
+      <div class="card"><h3>Lenta</h3>${T.feed.length?T.feed.slice(0,6).map(f=>`<div class="feed">${f.b?badgeSVG(f.b,28):'<span class="feed-dot"></span>'}<span>${f.t}</span></div>`).join(''):'<p class="note" style="margin:0">Čia atsiras pranešimai apie ženkliukus ir loteriją.</p>'}</div>
+      <div class="card"><h3>Balsavimas</h3>
+        ${PR&&PR.P.open?`<p style="margin:0 0 8px"><b>${esc(PR.P.q)}</b></p><p class="note">Balsavo ${PR.n} iš ${st.length}</p><div class="row"><button class="btn mint" id="showPoll">Rodyti rezultatus</button><button class="btn line" id="closePoll">Baigti</button></div>`:`
+          <select id="pollSel">${POLLS.map((p,i)=>`<option value="${i}">${esc(p.q)}</option>`).join('')}<option value="c">Savas klausimas…</option></select>
+          <div id="customPoll" class="hidden" style="margin-top:8px"><input type="text" id="pq" placeholder="Klausimas"><input type="text" id="po" placeholder="Atsakymai, atskirti kableliais" style="margin-top:8px"></div>
+          <div class="row" style="margin-top:10px"><button class="btn mint" id="startPoll">Pradėti balsavimą</button>${PR?'<button class="btn line" id="showPoll">Paskutiniai rezultatai</button>':''}</div>`}
+      </div>
+      <div class="card"><div class="row"><button class="btn line" id="newgame">Naujas žaidimas</button></div>
+      <p class="note" style="margin:10px 0 0">Naujas žaidimas sukuria naują kodą. Senojo žaidimo rezultatai lieka Google lentelėje.</p></div>
+    </div>
+    <div>
+      <div class="seg" style="margin-bottom:18px">${views.map(([k,n])=>`<button data-view="${k}" aria-pressed="${T.view===k}">${n}</button>`).join('')}</div>
+      ${right}
+    </div>
+  </div>`;
+  try{ if(window.QRCode){ new QRCode($('#qr'), {text:studentLink(), width:200, height:200, colorDark:'#192D35', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); } else $('#qr').innerHTML=`<img alt="QR kodas" width="200" height="200" src="https:\/\/api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(studentLink())}">`; }catch(e){}
+  const setD = async n => { try{ await api('setDay', T.pin, n); await refreshTeacher(true); }catch(e){ toast(String(e)); } };
+  if($('#next')) $('#next').onclick=()=>{ if(day>=1 && day<=LAST_DAY && doneN<st.length && !armed('next')) { toast(`Dar ${st.length-doneN} mokiniai neapsisprendė. Paspausk dar kartą, jei vis tiek nori tęsti.`); return; } setD(day+1); };
+  $('#prev').onclick=()=>setD(day-1);
+  $('#newgame').onclick=async()=>{ if(!armed('new')){ toast('Paspausk dar kartą, kad pradėtum naują žaidimą.'); return; } try{ T.data=await api('newGame',T.pin); T.feed=[]; T.seen={}; T.lotSeen=false; renderTeacher(); }catch(e){ toast(String(e)); } };
+  app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ T.view=b.dataset.view; renderTeacher(); });
+  if($('#pollSel')) $('#pollSel').onchange=e=>$('#customPoll').classList.toggle('hidden', e.target.value!=='c');
+  if($('#startPoll')) $('#startPoll').onclick=async()=>{
+    const v=$('#pollSel').value; let q,o;
+    if(v==='c'){ q=$('#pq').value.trim(); o=$('#po').value.split(',').map(x=>x.trim()).filter(Boolean); if(!q||o.length<2){ toast('Įrašyk klausimą ir bent 2 atsakymus.'); return; } }
+    else { q=POLLS[+v].q; o=POLLS[+v].o; }
+    try{ T.data=await api('startPoll',T.pin,q,o); T.view='board'; renderTeacher(); toast('Balsavimas pradėtas – mokiniai jį mato savo telefonuose.'); }catch(e){ toast(String(e)); }
+  };
+  if($('#closePoll')) $('#closePoll').onclick=async()=>{ try{ T.data=await api('closePoll',T.pin); T.view='poll'; renderTeacher(); }catch(e){ toast(String(e)); } };
+  if($('#showPoll')) $('#showPoll').onclick=()=>{ T.view='poll'; renderTeacher(); };
+}
+function armed(k){ armed.s=armed.s||{}; if(armed.s[k]){ armed.s[k]=0; return true; } armed.s[k]=1; setTimeout(()=>armed.s[k]=0,4000); return false; }
+function teacherFeed(d){
+  const first = !T.seenInit; T.seenInit=true;
+  (d.students||[]).forEach(s=>{
+    const seen=T.seen[s.id]||(T.seen[s.id]=new Set());
+    (s.badges||[]).forEach(b=>{ if(!seen.has(b)){ seen.add(b); if(!first && BADGE[b]){ const t=`<b>${esc(s.name)}</b> gavo ženkliuką „${BADGE[b].n}“`; T.feed.unshift({t,b}); toast(`${s.name} gavo ženkliuką „${BADGE[b].n}“`); } } });
+  });
+  const L=d.lottery;
+  if(L && !T.lotSeen){ T.lotSeen=true; const t = L.winnerId?`Loteriją laimėjo <b>${esc(L.winnerName)}</b>: <b class="mono">${eur(L.prize)}</b> (nupirkta ${L.tickets} bil. už ${eur(L.pot)})`:'Loterijos bilietų niekas nepirko.'; T.feed.unshift({t}); if(!first) toast(L.winnerId?`Loteriją laimėjo ${L.winnerName}: ${eur(L.prize)}!`:'Loterijos bilietų niekas nepirko.'); }
+}
+
+let lastTeacherJSON='';
+async function refreshTeacher(){ try{ const d=await api('teacherData',T.pin); const j=JSON.stringify(d); if(j!==lastTeacherJSON){ lastTeacherJSON=j; T.data=d; teacherFeed(d); renderTeacher(); } }catch(e){} }
+function pollTeacher(){ setInterval(refreshTeacher, ONLINE?4000:1500); }
+
+/* =========================================================
+   PALEIDIMAS
+   ========================================================= */
+async function pollStudent(){
+  try{
+    const st = await api('getState');
+    const pk = x => JSON.stringify([x.poll, !!x.lottery]);
+    const changed = st.day!==SERVER.day || st.maxIntel!==SERVER.maxIntel || pk(st)!==pk(SERVER);
+    if(S.gameId && st.gameId!==S.gameId){ S=freshStudent(); saveLocal(); toast('Mokytojas pradėjo naują žaidimą.'); SERVER=st; renderStudent(); return; }
+    SERVER=st;
+    if(S.ready && SERVER.day>LAST_DAY && S.done>=LAST_DAY && !LB){ LB = await api('leaderboard'); renderStudent(); return; }
+    checkLottery();
+    if(changed && !S.pending) renderStudent(); else { studentHeader(); if(changed) addPoll(); }
+  }catch(e){}
+}
+
+(async function init(){ try{
+  PARAMS = await getParams();
+  const isTeacher = 'mokytojas' in PARAMS || PARAMS.hash==='mokytojas';
+  if(isTeacher){
+    let pin=null; try{ pin=sessionStorage.getItem('ts2-pin') }catch(e){}
+    if(pin){ try{ T.data=await api('teacherData',pin); T.pin=pin; teacherFeed(T.data); renderTeacher(); pollTeacher(); return; }catch(e){} }
+    renderTeacherLogin(); return;
+  }
+  S = ls.get(SKEY, null) || freshStudent();
+  try{ SERVER = await api('getState'); }catch(e){ window.__showErr('Žaidimo serveris grąžino klaidą: '+e); return; }
+  if(S.gameId && SERVER.gameId && S.gameId!==SERVER.gameId){ S=freshStudent(); saveLocal(); }
+  checkLottery();
+  renderStudent();
+  setInterval(pollStudent, ONLINE?5000:1500);
+  }catch(e){ window.__showErr((e&&e.stack)||e); }
+})();
+</script>
+</body>
+</html>

@@ -229,13 +229,13 @@ td.n,th.n{text-align:right;white-space:nowrap}
   </div>
   <div class="progress"><i id="prog"></i></div>
 </header>
-<main id="app"><p class="muted">Kraunama…</p></main>
+<main id="app"><p class="muted">Įkeliama…</p></main>
 <div id="tipbox" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script>
-window.__showErr = function(msg){ var m=document.getElementById('app'); if(m) m.innerHTML='<div class="card" style="border-color:#FF6B6B"><h2>Nepavyko paleisti žaidimo</h2><p>Nufotografuok šį pranešimą ir parodyk jį Claude:</p><pre style="white-space:pre-wrap;font-family:monospace;font-size:13px">'+String(msg).replace(/</g,'&lt;')+'</pre></div>'; };
+window.__showErr = function(msg){ var m=document.getElementById('app'); if(m) m.innerHTML='<div class="card" style="border-color:#FF6B6B"><h2>Nepavyko paleisti žaidimo</h2><p>Nufotografuok šį pranešimą ir parodyk jį mokytojui:</p><pre style="white-space:pre-wrap;font-family:monospace;font-size:13px">'+String(msg).replace(/</g,'&lt;')+'</pre></div>'; };
 window.addEventListener('error', function(e){ window.__showErr((e.message||'Klaida')+(e.lineno?' (eilutė '+e.lineno+')':'')); });
 window.addEventListener('unhandledrejection', function(e){ window.__showErr('Neapdorota klaida: '+(e.reason&&e.reason.message||e.reason)); });
 </script>
@@ -254,13 +254,13 @@ const SKILLS = [
   {k:'intel', n:'Intelektas', d:'Kiek esi protingas ir kaip gerai mokaisi. Lemia skatinamąją stipendiją už mokymosi rezultatus.'},
   {k:'cook',  n:'Maisto gaminimas', d:'Kaip skaniai ir pigiai moki pasigaminti maistą. Lemia maisto išlaidas.'},
   {k:'social',n:'Visuomeniškumas', d:'Kiek esi visuomeniškai aktyvus ir kiek savanoriauji. Lemia stipendiją už visuomeninę veiklą.'},
-  {k:'work',  n:'Darbštumas', d:'Kaip gerai ir kiek daug dirbi. Lemia atlyginimą ir papildomus uždarbius.'},
+  {k:'work',  n:'Darbštumas', d:'Kaip gerai ir kiek daug dirbi. Lemia atlyginimą ir papildomą uždarbį.'},
   {k:'hands', n:'„Auksinės rankos“', d:'Kaip gerai moki atlikti buities darbus: įsukti lemputę, pataisyti automobilį ir pan. Padeda sutaupyti namuose ir taisant daiktus.'}
 ];
 const PAIRS = [
   {k:'support', a:['parents','Išlaikomas tėvų','Pinigų gauni iš tėvų'], b:['job','Turi darbą','Dirbi 0,5 etato']},
-  {k:'transport', a:['car','Turi automobilį','Važinėji savo automobiliu'], b:['public','Naudoji viešąjį transportą','Autobusai, troleibusai']},
-  {k:'uni', a:['volunteer','Savanoriauji universitete','Didžiausiame Lietuvos universitete'], b:['sport','Sportuoji universitete','Atstovauji universiteto komandai']},
+  {k:'transport', a:['car','Turi automobilį','Važinėji savo automobiliu'], b:['public','Važinėji viešuoju transportu','Autobusai, troleibusai']},
+  {k:'uni', a:['volunteer','Savanoriauji universitete','Didžiausiame Lietuvos universitete'], b:['sport','Sportuoji universitete','Rungtyniauji universiteto komandoje']},
   {k:'home', a:['parents','Gyveni su tėvais','Nemoki nuomos'], b:['flat','Gyveni nuomojamame bute','Kambarys bute su draugais']}
 ];
 const INCOME = [['tevai','Tėvai'],['darbas','Darbas'],['stipendija','Stipendija'],['kitos','Kitos pajamos']];
@@ -327,61 +327,61 @@ const opt = (label, entries, calc, extra) => Object.assign({label, entries:(entr
 
 function foodEvent(d, text){
   return {d, text, src:['artea'],
-    info:()=>`Gyveni su tėvais – ${eur(pv('food2wHome'))}, gyveni atskirai – ${eur(pv('food2wFlat'))}<br>Akcijinės prekės nuolaidų parduotuvėje – 20 % pigiau<br>Gatavas maistas ir maisto pristatymas – 60 % brangiau`,
-    skill:'Maisto gaminimas <4 – apsipirkimas brangsta 50 %.<br>Maisto gaminimas >7 – apsipirkimas pinga 50 %.<br>Gatavo maisto kainai sugebėjimai įtakos neturi.',
+    info:()=>`Gyveni su tėvais – ${eur(pv('food2wHome'))}, gyveni atskirai – ${eur(pv('food2wFlat'))}<br>Prekės su nuolaida – 20 % pigiau<br>Paruoštas maistas ir jo pristatymas – 60 % brangiau`,
+    skill:'Maisto gaminimas <4 – apsipirkimas brangsta 50 %.<br>Maisto gaminimas >7 – apsipirkimas pinga 50 %.<br>Paruošto maisto kainai sugebėjimai įtakos neturi.',
     cat:['Išlaidos','Išlaidų kategorija – maistas'],
     options(s){
       const base = s.choices.home==='parents'?pv('food2wHome'):pv('food2wFlat'), ck=s.skills.cook;
       const m = ck<4?1.5:ck>7?0.5:1;
       const c = ck<4?`Maisto gaminimas ${ck} (<4) → +50 %.`:ck>7?`Maisto gaminimas ${ck} (>7) → −50 %.`:`Maisto gaminimas ${ck} – suma nesikeičia.`;
       return [opt('Apsipirkti prekybos centre', [E('maistas',-base*m,'Maisto atsargos 2 savaitėms')], c),
-        opt('Pirkti akcijines prekes', [E('maistas',-base*m*0.8,'Akcijinės maisto prekės')], c+' Akcijos −20 %.'),
-        opt('Valgyti gatavą maistą', [E('maistas',-base*1.6,'Gatavas maistas ir pristatymas')], 'Patogu, bet 60 % brangiau.')];
+        opt('Pirkti prekes su nuolaida', [E('maistas',-base*m*0.8,'Maisto prekės su nuolaida')], c+' Nuolaida −20 %.'),
+        opt('Pirkti paruoštą maistą', [E('maistas',-base*1.6,'Paruoštas maistas ir pristatymas')], 'Patogu, bet 60 % brangiau.')];
     }};
 }
 
 /* 30 balandžio dienų. d – mėnesio diena */
 const EVENTS = [
-  foodEvent(1,'Mėnesio pradžia. Pastebi, kad šaldytuve nėra maisto, todėl reikia pasipildyti atsargas 2 savaitėms į priekį.'),
-  {d:2, text:'Draugas (-ė) pasikviečia kartu senamiestyje papietauti.', src:['numbeo','judu'],
-   info:()=>`Atsisakyti – 0 €<br>Sutikti – ${eur(pv('lunch'))} pietums<br>Pasiūlyti tik kavos – ${eur(pv('coffee'))}<br>Kelionė: automobiliu ${eur(pv('carTrip'))} arba studentiškas 30 dienų viešojo transporto bilietas ${eur(pv('ticket30'))} – tada visą mėnesį nereikės daugiau mokėti už keliones.`,
-   skill:'Pramogai sugebėjimų panaudojimo neprireiks.', cat:['Išlaidos','Išlaidų kategorija – pramogos, transportas'],
+  foodEvent(1,'Mėnesio pradžia. Pastebi, kad šaldytuve nėra maisto, todėl reikia papildyti maisto atsargas dviem savaitėms.'),
+  {d:2, text:'Draugas (-ė) kviečia kartu papietauti senamiestyje.', src:['numbeo','judu'],
+   info:()=>`Atsisakyti – 0 €<br>Sutikti – ${eur(pv('lunch'))} pietums<br>Pasiūlyti išgerti tik kavos – ${eur(pv('coffee'))}<br>Kelionė: automobiliu ${eur(pv('carTrip'))} arba studentiškas 30 dienų viešojo transporto bilietas ${eur(pv('ticket30'))} – tada visą mėnesį už keliones daugiau mokėti nereikės.`,
+   skill:'Šiai pramogai sugebėjimų neprireiks.', cat:['Išlaidos','Išlaidų kategorija – pramogos, transportas'],
    options(s){ const car=s.choices.transport==='car';
      const tr = car?E('transportas',-pv('carTrip'),'Kelionė automobiliu'):E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas');
-     return [opt('Atsisakyti',[]), opt('Sutikti pietauti',[E('pramogos',-pv('lunch'),'Pietūs su draugu'), tr]), opt('Pasiūlyti tik kavos',[E('pramogos',-pv('coffee'),'Kava su draugu'), tr])]; }},
-  {d:3, text:'Atėjo laikas susimokėti nuomos mokestį ir komunalinius mokesčius.', src:['nuoma','heat'],
-   info:()=>`Kambario nuoma – ${eur(pv('rentRoom'))}, komunaliniai (tavo dalis) – ${eur(pv('utilities'))}<br>Taupiai šildyti ir naudoti elektrą – komunaliniai 30 % pigesni<br>Sumokėti pavėluotai – 10 % delspinigiai<br>Gyveni su tėvais – gali prisidėti prie šeimos išlaidų`,
-   skill:'„Auksinės rankos“ >5 – patys susitvarkote smulkius gedimus, šeimininkas nuomą sumažina 10 %.', cat:['Išlaidos','Išlaidų kategorija – namai'],
+     return [opt('Atsisakyti',[]), opt('Sutikti pietauti',[E('pramogos',-pv('lunch'),'Pietūs su draugu'), tr]), opt('Pasiūlyti išgerti tik kavos',[E('pramogos',-pv('coffee'),'Kava su draugu'), tr])]; }},
+  {d:3, text:'Atėjo laikas sumokėti nuomos ir komunalinius mokesčius.', src:['nuoma','heat'],
+   info:()=>`Kambario nuoma – ${eur(pv('rentRoom'))}, komunaliniai (tavo dalis) – ${eur(pv('utilities'))}<br>Taupyti šilumą ir elektrą – komunaliniai mokesčiai 30 % mažesni<br>Sumokėti pavėluotai – 10 % delspinigiai<br>Gyveni su tėvais – gali prisidėti prie šeimos išlaidų`,
+   skill:'„Auksinės rankos“ >5 – smulkius gedimus sutaisai pats (-i), todėl buto savininkas nuomą sumažina 10 %.', cat:['Išlaidos','Išlaidų kategorija – namai'],
    options(s){
-     if(s.choices.home==='parents') return [opt('Nieko nemokėti',[],'Gyveni su tėvais.'), opt('Prisidėti prie komunalinių',[E('namai',-20,'Prisidėjimas prie komunalinių')]), opt('Nupirkti šeimai produktų',[E('namai',-15,'Produktai šeimai')])];
+     if(s.choices.home==='parents') return [opt('Nieko nemokėti',[],'Gyveni su tėvais.'), opt('Prisidėti prie komunalinių',[E('namai',-20,'Įnašas komunaliniams mokesčiams')]), opt('Nupirkti šeimai produktų',[E('namai',-15,'Produktai šeimai')])];
      const r=pv('rentRoom'), rr = s.skills.hands>5? r*0.9 : r, u=pv('utilities');
      const c = s.skills.hands>5?`„Auksinės rankos“ ${s.skills.hands} (>5) → nuoma ${eur(rr)} vietoj ${eur(r)}.`:`„Auksinės rankos“ ${s.skills.hands} – mokėsi visą nuomą.`;
      return [opt('Sumokėti laiku',[E('namai',-rr,'Kambario nuoma'),E('namai',-u,'Komunaliniai mokesčiai')], c),
-       opt('Taupyti šildymą ir elektrą',[E('namai',-rr,'Kambario nuoma'),E('namai',-u*0.7,'Komunaliniai (taupiai)')], c+' Komunaliniai −30 %, bet bute vėsiau.'),
+       opt('Taupyti šildymą ir elektrą',[E('namai',-rr,'Kambario nuoma'),E('namai',-u*0.7,'Komunaliniai (taupiai)')], c+' Komunaliniai mokesčiai −30 %, bet bute vėsiau.'),
        opt('Sumokėti pavėluotai',[E('namai',-rr*1.1,'Nuoma su delspinigiais'),E('namai',-u*1.1,'Komunaliniai su delspinigiais')], c+' Delspinigiai +10 %.')];
    }},
   {d:4, text:'Ramus sekmadienis. Ką valgysi pietums?', src:['train'],
    info:()=>`Pasigaminti namuose – 0 € (produktų jau turi)<br>Užsisakyti picą į namus – ${eur(pv('pizzaHour')+4)}<br>Važiuoti pietauti pas tėvus – ${eur(pv('train'))} kelionei (jei gyveni su tėvais – 0 €)`,
-   skill:'Maisto gaminimas <4 – gaminant namuose prisvyla ir tenka dokupti produktų už 5 €.', cat:['Išlaidos','Išlaidų kategorija – maistas, transportas'],
+   skill:'Maisto gaminimas <4 – gaminant namuose maistas prisvyla ir tenka papildomai nupirkti produktų už 5 €.', cat:['Išlaidos','Išlaidų kategorija – maistas, transportas'],
    options(s){
      const home = s.skills.cook<4?5:0, atHome = s.choices.home==='parents';
      return [opt('Pasigaminti namuose',[E('maistas',-home,'Papildomi produktai')], home?`Maisto gaminimas ${s.skills.cook} (<4) → +5 €.`:'Pasigamini iš turimų produktų.'),
        opt('Užsisakyti picą',[E('maistas',-(pv('pizzaHour')+4),'Pica su pristatymu')]),
        opt('Pietūs pas tėvus',[E('transportas',atHome?0:-pv('train'),'Kelionė pas tėvus')], atHome?'Gyveni su tėvais – kelionė nieko nekainuoja.':'Su studento nuolaida.')];
    }},
-  {d:5, text:'Atėjo sąskaita už mobilųjį ryšį. Gali keisti planą.', src:['numbeo'],
-   info:()=>`Dabartinis planas su 10 GB+ interneto – ${eur(pv('phone'))}<br>Pigesnis planas su 3 GB – 7 €<br>Tik skambučiai, internetas per Wi-Fi – 4 €`,
+  {d:5, text:'Atėjo sąskaita už mobilųjį ryšį. Gali pasirinkti kitą mokėjimo planą.', src:['numbeo'],
+   info:()=>`Dabartinis planas su daugiau nei 10 GB duomenų – ${eur(pv('phone'))}<br>Pigesnis planas su 3 GB – 7 €<br>Tik skambučiai, o internetu naudojiesi per Wi-Fi – 4 €`,
    skill:'Sugebėjimai sąskaitos nesumažins.', cat:['Išlaidos','Išlaidų kategorija – namai'],
    options(){ return [opt('Palikti dabartinį planą',[E('namai',-pv('phone'),'Mobilusis ryšys')]), opt('Pereiti į pigesnį planą',[E('namai',-7,'Pigesnis mobiliojo ryšio planas')]), opt('Tik skambučiai ir Wi-Fi',[E('namai',-4,'Mobilusis ryšys be interneto')])]; }},
-  {d:6, text:'Pramiegojai paskaitas ir pastebėjai, kad viešuoju transportu atvažiuoti jau nespėsi.', src:['numbeo'],
+  {d:6, text:'Pramiegojai ir supratai, kad viešuoju transportu į paskaitą nebespėsi.', src:['numbeo'],
    info:()=>`Pavežėjas (taksi) – ${eur(pv('taxi'))}<br>Elektrinis paspirtukas – 3 €<br>Praleisti paskaitą – 0 €<br>Jei turi automobilį – važiuoji juo už 0 €`,
-   skill:'Joks sugebėjimas efektyviau ir trumpiau miegoti nepadės.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
+   skill:'Joks sugebėjimas nepadės išsimiegoti greičiau.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
    options(s){ const car=s.choices.transport==='car';
      return [car?opt('Važiuoti savo automobiliu',[],'Turi automobilį – papildomai nemoki.'):opt('Kviesti pavežėją',[E('transportas',-pv('taxi'),'Pavežėjo paslauga')]),
-       opt('Važiuoti paspirtuku',[E('transportas',-3,'Elektrinis paspirtukas')]), opt('Praleisti paskaitą',[], 'Pinigų nekainuoja, bet teks pačiam pasivyti medžiagą.')]; }},
-  {d:7, text:'Nusprendei rūpintis savo forma. Kaip sportuosi šį mėnesį?', src:['numbeo'],
+       opt('Važiuoti paspirtuku',[E('transportas',-3,'Elektrinis paspirtukas')]), opt('Praleisti paskaitą',[], 'Nieko nekainuoja, bet praleistą medžiagą teks pasivyti pačiam (-iai).')]; }},
+  {d:7, text:'Nusprendei pasirūpinti savo fizine forma. Kaip sportuosi šį mėnesį?', src:['numbeo'],
    info:()=>`Sporto klubo mėnesio abonementas – ${eur(pv('gym'))}<br>Du vienkartiniai apsilankymai – 16 €<br>Bėgioti lauke – 0 €<br>Universiteto komandos treniruotės – 0 € (tik sportuojantiems universitete)`,
-   skill:'Sportiškumas >7 – kartu su universiteto komanda treniruojiesi ir sporto klube, todėl abonementas tau kainuoja perpus pigiau.', cat:['Išlaidos','Išlaidų kategorija – sportas'],
+   skill:'Sportiškumas >7 – kartu su universiteto komanda treniruojiesi ir sporto klube, todėl abonementas tau kainuoja perpus mažiau.', cat:['Išlaidos','Išlaidų kategorija – sportas'],
    options(s){
      const gym = s.skills.sport>7? pv('gym')/2 : pv('gym');
      const o=[opt('Sporto klubo abonementas',[E('sportas',-gym,'Sporto klubas')], s.skills.sport>7?`Sportiškumas ${s.skills.sport} (>7) → ${eur(gym)}.`:''),
@@ -389,9 +389,9 @@ const EVENTS = [
      if(s.choices.uni==='sport') o.unshift(opt('Universiteto komandos treniruotės',[], 'Sportuoji universitete – treniruotės nemokamos.'));
      return o;
    }},
-  {d:8, text:'Ketvirtadienis – mažasis penktadienis, o ką tik išlaikytą koliokviumą reikia atšvęsti.', src:['artea'],
+  {d:8, text:'Ketvirtadienio vakaras, o ką tik išlaikytą koliokviumą norisi atšvęsti.', src:['artea'],
    info:()=>`Švęsti mieste – ${eur(pv('party'))}<br>Švęsti namuose su draugais – 10 €<br>Nedalyvauti – 0 €`,
-   skill:'Joks žaidimo sugebėjimas mažiau pinigų išleisti nepadės.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   skill:'Joks žaidimo sugebėjimas nepadės išleisti mažiau pinigų.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(){ return [opt('Švęsti mieste',[E('pramogos',-pv('party'),'Koliokviumo šventė')]), opt('Švęsti namuose',[E('pramogos',-10,'Šventė namuose')]), opt('Nedalyvauti',[])]; }},
   {d:9, text:'Universitetas skiria vienkartinę stipendiją už sporto pasiekimus (pagal universiteto nuostatus – nuo 2 iki 15 BSI).', src:['vu','bsi'],
    info:'Stipendiją gauna tik tie, kurie sportuoja universitete.',
@@ -406,11 +406,11 @@ const EVENTS = [
    skill:'Sugebėjimai kino bilieto kainai įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(){ return [opt('Tik bilietas',[E('pramogos',-pv('cinema'),'Kinas')]), opt('Bilietas ir užkandžiai',[E('pramogos',-(pv('cinema')+pv('snacks')),'Kinas ir užkandžiai')]), opt('Likti namuose',[])]; }},
   {d:11, text:'Ruošiesi atsiskaitymui. Kur mokysiesi?', src:['numbeo'],
-   info:()=>`Kavinėje: kava ir užkandis – ${eur(pv('coffee')*2)}<br>Su draugais, užsisakant picą – 8 €<br>Bibliotekoje – 0 €`,
+   info:()=>`Kavinėje: kava ir užkandis – ${eur(pv('coffee')*2)}<br>Su draugais, užsisakius picos – 8 €<br>Bibliotekoje – 0 €`,
    skill:'Intelektas >7 – susikaupi greitai, todėl kavinėje užtenka vienos kavos.', cat:['Išlaidos','Išlaidų kategorija – maistas'],
    options(s){ const v = s.skills.intel>7?pv('coffee'):pv('coffee')*2;
      return [opt('Mokytis kavinėje',[E('maistas',-v,'Kava mokantis')], s.skills.intel>7?`Intelektas ${s.skills.intel} (>7) → tik viena kava.`:''), opt('Mokytis su draugais',[E('maistas',-8,'Pica mokantis')]), opt('Mokytis bibliotekoje',[])]; }},
-  {d:12, text:'Paskelbta, kad už gerus mokymosi rezultatus skiriama skatinamoji stipendija. Pagal universiteto nuostatus ji sudaro 11 BSI per semestrą, žaidime gauni jos vieno mėnesio dalį (semestras – 5 mėnesiai).', src:['vu','bsi'],
+  {d:12, text:'Paskelbta, kad už gerus mokymosi rezultatus skiriama skatinamoji stipendija. Pagal universiteto nuostatus ji sudaro 11 BSI per semestrą. Žaidime gauni vieno mėnesio dalį (semestras – 5 mėnesiai).', src:['vu','bsi'],
    info:()=>`Didžiausią intelektą klasėje pasirinkęs (-usi) žaidėjas gauna 11 BSI ÷ 5 = ${eur(11*BSI/5)}. Jei tokių keli, gauna visi.`,
    skill:()=>`Intelektas >8 (bet ne didžiausias klasėje) – ${bsi(1)}.`, cat:['Pajamos','Pajamų kategorija – stipendija'],
    options(s){
@@ -419,11 +419,11 @@ const EVENTS = [
      if(i>8) return [opt('Gauti stipendiją',[E('stipendija',BSI,'Skatinamoji stipendija')], `Intelektas ${i} (>8), bet klasėje didžiausias – ${s.maxIntel}. Gauni ${bsi(1)}.`)];
      return [opt('Stipendijos negaunu',[], `Intelektas ${i}. Didžiausias klasėje – ${s.maxIntel||'?'}.`)];
    }},
-  {d:13, text:'Pastebėjai, kad degalai automobilyje eina į pabaigą.', src:['fuel'],
+  {d:13, text:'Pastebėjai, kad automobilio bake baigiasi degalai.', src:['fuel'],
    info:()=>`Pilnas bakas – ${eur(pv('fuel'))}<br>Pusė bako – ${eur(pv('fuel')/2)}<br>Palikti automobilį ir važinėti viešuoju transportu – ${eur(pv('ticket30'))} už studentišką 30 dienų bilietą<br>Jei automobilio neturi: viešasis transportas, miesto dviratis (10 €) arba pėsčiomis`,
-   skill:'Jokie žaidimo sugebėjimai nepadės sumažinti kuro sąnaudų.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
+   skill:'Jokie žaidimo sugebėjimai nepadės sumažinti degalų sąnaudų.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
    options(s){ if(s.choices.transport!=='car'){ const t=s.hasTicket?0:pv('ticket30');
-       return [opt('Važinėti viešuoju transportu',[E('transportas',-t,'Studentiškas 30 d. bilietas')], t?'Bilieto dar neturi – perki 30 dienų bilietą.':'30 dienų bilietą jau turi.'), opt('Miesto dviračio abonementas',[E('transportas',-10,'Miesto dviratis')]), opt('Vaikščioti pėsčiomis',[], 'Nemokama, bet į paskaitas eini 40 min.')]; }
+       return [opt('Važinėti viešuoju transportu',[E('transportas',-t,'Studentiškas 30 d. bilietas')], t?'Bilieto dar neturi – perki 30 dienų bilietą.':'30 dienų bilietą jau turi.'), opt('Miesto dviračio abonementas',[E('transportas',-10,'Miesto dviratis')]), opt('Eiti pėsčiomis',[], 'Nemokama, bet į paskaitas eini 40 min.')]; }
      return [opt('Pilnas bakas',[E('transportas',-pv('fuel'),'Degalai')]), opt('Pusė bako',[E('transportas',-pv('fuel')/2,'Degalai (pusė bako)')]), opt('Važinėti viešuoju transportu',[E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas')])]; }},
   {d:14, text:'Pietų pertrauka universitete. Kur pietausi?', src:['numbeo'],
    info:()=>`Greito maisto pietūs – ${eur(pv('canteen'))}<br>Atsinešti iš namų – 2 €<br>Praleisti pietus – 0 €`,
@@ -440,31 +440,31 @@ const EVENTS = [
      const c = h<5?`„Auksinės rankos“ ${h} (<5) → +20 %.`:h>7?`„Auksinės rankos“ ${h} (>7) → −60 %.`:`„Auksinės rankos“ ${h} – kaina nesikeičia.`;
      return [opt('Remontuoti servise',[E('nenumatytos',-b*m,'Automobilio remontas')],c), opt('Pas pažįstamą meistrą',[E('nenumatytos',-b*m*0.7,'Remontas pas meistrą')],c+' Meistras −30 %.'), opt('Atidėti remontą',[E('transportas',-pv('ticket30'),'Studentiškas 30 d. bilietas')],'Automobilis stovi, važinėji viešuoju transportu.')];
    }},
-  {d:16, text:'Dalyvauji kaip veiklos vedėjas Pavasario festivalyje, o po renginio su dalyviais norite atšvęsti renginio pabaigą.', src:['numbeo'],
-   info:()=>`Pavakarieniauti – ${eur(pv('lunch')+8)}<br>Užsukti tik kavos – ${eur(pv('coffee'))}<br>Niekur nevykti – 0 €`,
+  {d:16, text:'Pavasario festivalyje vedi užsiėmimus, o po renginio su kitais dalyviais norite atšvęsti jo pabaigą.', src:['numbeo'],
+   info:()=>`Pavakarieniauti – ${eur(pv('lunch')+8)}<br>Užsukti tik išgerti kavos – ${eur(pv('coffee'))}<br>Niekur nevykti – 0 €`,
    skill:'Visuomeniškumas 10 – universitetas sumoka už vakarienę.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(s){ const free=s.skills.social===10;
-     return [opt('Pavakarieniauti',[E('pramogos',free?0:-(pv('lunch')+8),'Vakarienė po festivalio')], free?'Visuomeniškumas 10 → už vakarienę sumoka universitetas.':''), opt('Užsukti tik kavos',[E('pramogos',-pv('coffee'),'Kava po festivalio')]), opt('Niekur nevykti',[])]; }},
-  {d:17, text:'Laikas atsinaujinti spintą: kelnės baigia suplyšti, o marškinėliai ties pažastimis jau seniai pakeitę spalvą iš baltos į geltoną.', src:['numbeo'],
+     return [opt('Pavakarieniauti',[E('pramogos',free?0:-(pv('lunch')+8),'Vakarienė po festivalio')], free?'Visuomeniškumas 10 → už vakarienę sumoka universitetas.':''), opt('Užsukti tik išgerti kavos',[E('pramogos',-pv('coffee'),'Kava po festivalio')]), opt('Niekur nevykti',[])]; }},
+  {d:17, text:'Laikas atnaujinti drabužių spintą: kelnės jau beveik suplyšusios, o balti marškinėliai ties pažastimis seniai pageltę.', src:['numbeo'],
    info:()=>`Nauji džinsai ir marškinėliai – ${eur(pv('clothes'))}<br>Dėvėtų drabužių parduotuvė – ${eur(Math.round(pv('clothes')*0.4))}<br>Susilopyti senus – 5 € (siūlai ir lopai)`,
    skill:'„Auksinės rankos“ >5 – susilopai turimomis priemonėmis nemokamai.', cat:['Išlaidos','Išlaidų kategorija – drabužiai'],
    options(s){ const fix = s.skills.hands>5?0:5;
      return [opt('Pirkti naujus',[E('rubai',-pv('clothes'),'Nauji drabužiai')]), opt('Pirkti dėvėtus',[E('rubai',-Math.round(pv('clothes')*0.4),'Dėvėti drabužiai')]), opt('Susilopyti senus',[E('rubai',-fix,'Siūlai ir lopai')], fix?'':`„Auksinės rankos“ ${s.skills.hands} (>5) → 0 €.`)]; }},
-  {d:18, text:'Plaukai užaugo. Ką darysi?', src:['kirp'],
+  {d:18, text:'Plaukai ataugo. Ką darysi?', src:['kirp'],
    info:()=>`Kirpykla – ${eur(pv('haircut'))}<br>Kirpėjų mokykla (kerpa mokiniai) – 7 €<br>Neiti į kirpyklą – 0 €`,
    skill:'„Auksinės rankos“ >7 – gali nusikirpti pats (-i) nemokamai.', cat:['Išlaidos','Išlaidų kategorija – sveikata (higiena)'],
-   options(s){ const o=[opt('Eiti į kirpyklą',[E('sveikata',-pv('haircut'),'Kirpykla')]), opt('Kirpėjų mokykla',[E('sveikata',-7,'Kirpimas kirpėjų mokykloje')]), opt('Neiti į kirpyklą',[], 'Plaukai paauga dar mėnesį.')];
+   options(s){ const o=[opt('Eiti į kirpyklą',[E('sveikata',-pv('haircut'),'Kirpykla')]), opt('Kirpėjų mokykla',[E('sveikata',-7,'Kirpimas kirpėjų mokykloje')]), opt('Neiti į kirpyklą',[], 'Plaukai augs dar mėnesį.')];
      if(s.skills.hands>7) o.splice(2,0,opt('Nusikirpti pačiam',[],`„Auksinės rankos“ ${s.skills.hands} (>7) → 0 €.`)); return o; }},
-  {d:19, text:'Algadienis! Dirbdamas (-a) 0,5 etato užsidirbai atlyginimą. Studentai, kurie pasirinko, kad nedirba, gauna pinigų iš tėvų.', src:['mma','isic'],
+  {d:19, text:'Atlyginimo diena! Dirbdamas (-a) 0,5 etato gavai atlyginimą. Studentai, kurie pasirinko nedirbti, gauna pinigų iš tėvų.', src:['mma','isic'],
    info:'<b>Kiek pinigų atsidėsi taupyti?</b>',
-   skill:'Darbštumas 7 – +10 %, 8 – +25 %, 9 – +40 %, 10 – +50 % didesnis atlyginimas.', cat:['Pajamos / taupymas','Pajamų kategorija – darbas / tėvai<br>Kategorija – taupymas'],
+   skill:'Atlyginimas didesnis, kai darbštumas 7 – +10 %, 8 – +25 %, 9 – +40 %, 10 – +50 %.', cat:['Pajamos / taupymas','Pajamų kategorija – darbas / tėvai<br>Kategorija – taupymas'],
    savings:true,
    options(s){
      if(s.choices.support==='parents') return [opt('Gauti pinigų iš tėvų',[E('tevai',pv('parents'),'Tėvų parama')], `Tėvai perveda ${eur(pv('parents'))}.`)];
      const w=s.skills.work, b={7:.1,8:.25,9:.4,10:.5}[w]||0, v=pv('salary')*(1+b);
      return [opt('Gauti atlyginimą',[E('darbas',v,'Atlyginimas (į rankas)')], b?`Darbštumas ${w} → +${b*100} % = ${eur(v)}.`:`Darbštumas ${w} – atlyginimas ${eur(v)}.`)];
    }},
-  foodEvent(20,'Šaldytuve vėl tuščia, todėl reikia pasipildyti atsargas 2 savaitėms į priekį.'),
+  foodEvent(20,'Šaldytuve vėl tuščia, todėl reikia papildyti maisto atsargas dviem savaitėms.'),
   {d:21, text:'Telefonas iškrito iš rankų ir sudužo ekranas.', src:['ekr'],
    info:()=>`Originalus ekranas servise – ${eur(pv('screen'))}<br>Pigesnis neoriginalus ekranas – 20 €<br>Naudotis sudužusiu – 0 €`,
    skill:'„Auksinės rankos“ >7 – originalų ekraną pakeiti pats už 40 % kainos.', cat:['Išlaidos','Išlaidų kategorija – nenumatytos'],
@@ -478,23 +478,23 @@ const EVENTS = [
      const c = t? `Visuomeniškumas ${so} → ${bsi(t)}.` : vol? `Savanoriauji universitete → ${bsi(2)}.` : `Visuomeniškumas ${so} ir nesavanoriauji – stipendijos negauni.`;
      return [opt(n?'Gauti stipendiją':'Stipendijos negaunu',[E('stipendija',n*BSI,'Stipendija už visuomeninę veiklą')],c)];
    }},
-  {d:23, text:'Kursiokai kviečia penktadienio vakarą praleisti picerijoje. Vakaras prasideda 20:00. Iki kelių valandų pasiliksi?', src:[],
+  {d:23, text:'Kursiokai kviečia penktadienio vakarą praleisti picerijoje. Vakaras prasideda 20:00. Iki kelintos valandos pasiliksi?', src:[],
    info:()=>`Iki 21:00 – ${eur(pv('pizzaHour'))}, iki 22:00 – ${eur(pv('pizzaHour')*2)}, iki 23:00 – ${eur(pv('pizzaHour')*3)}, po vidurnakčio – ${eur(pv('pizzaHour')*4)}`,
    skill:'Sugebėjimus penktadienio vakarą galima pamiršti.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(){ return [['Iki 21:00',1],['Iki 22:00',2],['Iki 23:00',3],['Po vidurnakčio',4]].map(([l,k])=>opt(l,[E('pramogos',-pv('pizzaHour')*k,'Vakaras picerijoje')])); }},
   {d:24, text:'Savaitgalį norisi praleisti ramiai. Tavo pasirinkimai:', src:['numbeo','train'],
-   info:()=>`Tvarkymasis namie – 0 €<br>Brunch’as su antra puse – ${eur(pv('lunch')*2)}<br>Kino teatras – ${eur(pv('cinema'))}<br>Biliardas – 10 €<br>Išvyka į Trakus traukiniu – ${eur(pv('train')*2+pv('lunch'))}`,
-   skill:'„Auksinės rankos“ <8 – tvarkantis tenka nusipirkti priemonių už 10 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+   info:()=>`Tvarkytis namuose – 0 €<br>Vėlyvieji pusryčiai su antrąja puse – ${eur(pv('lunch')*2)}<br>Kino teatras – ${eur(pv('cinema'))}<br>Biliardas – 10 €<br>Išvyka į Trakus traukiniu – ${eur(pv('train')*2+pv('lunch'))}`,
+   skill:'„Auksinės rankos“ <8 – tvarkantis tenka nusipirkti valymo priemonių už 10 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(s){ const h=s.skills.hands, home=h<8?10:0;
-     return [opt('Tvarkymasis namie',[E('pramogos',-home,'Tvarkymosi priemonės')], home?`„Auksinės rankos“ ${h} (<8) → 10 €.`:`„Auksinės rankos“ ${h} – nemokamai.`),
-       opt('Brunch’as su antra puse',[E('pramogos',-pv('lunch')*2,'Brunch’as')]), opt('Kino teatras',[E('pramogos',-pv('cinema'),'Kinas')]),
+     return [opt('Tvarkytis namuose',[E('pramogos',-home,'Valymo priemonės')], home?`„Auksinės rankos“ ${h} (<8) → 10 €.`:`„Auksinės rankos“ ${h} – nemokamai.`),
+       opt('Vėlyvieji pusryčiai su antrąja puse',[E('pramogos',-pv('lunch')*2,'Vėlyvieji pusryčiai')]), opt('Kino teatras',[E('pramogos',-pv('cinema'),'Kinas')]),
        opt('Biliardas',[E('pramogos',-10,'Biliardas')]), opt('Išvyka į Trakus',[E('pramogos',-(pv('train')*2+pv('lunch')),'Išvyka į Trakus')])]; }},
-  {d:25, text:'Geriausio draugo (-ės) gimtadienis. Kokią dovaną dovanosi?', src:[],
-   info:'Pačio pagamintas atvirukas – 2 €<br>Nedidelė dovana – 15 €<br>Įspūdinga dovana – 30 €',
-   skill:'„Auksinės rankos“ >5 – pats (-i) pagamini dovaną, kuri atrodo kaip pirkta už 15 €, už 5 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
+  {d:25, text:'Geriausio draugo (-ės) gimtadienis. Ką padovanosi?', src:[],
+   info:'Paties pagamintas atvirukas – 2 €<br>Nedidelė dovana – 15 €<br>Įspūdinga dovana – 30 €',
+   skill:'„Auksinės rankos“ >5 – už 5 € pats (-i) pagamini dovaną, kuri atrodo kaip pirkta už 15 €.', cat:['Išlaidos','Išlaidų kategorija – pramogos'],
    options(s){ const o=[opt('Atvirukas',[E('pramogos',-2,'Atvirukas')]), opt('Nedidelė dovana',[E('pramogos',-15,'Dovana')]), opt('Įspūdinga dovana',[E('pramogos',-30,'Dovana')])];
-     if(s.skills.hands>5) o.splice(1,0,opt('Pačio pagaminta dovana',[E('pramogos',-5,'Pagaminta dovana')],`„Auksinės rankos“ ${s.skills.hands} (>5).`)); return o; }},
-  {d:26, text:'Po savaitgalio prasto oro pajautei, kad pradėjo šlubuoti sveikata. Laikas nusipirkti vaistų.', src:[],
+     if(s.skills.hands>5) o.splice(1,0,opt('Paties pagaminta dovana',[E('pramogos',-5,'Pagaminta dovana')],`„Auksinės rankos“ ${s.skills.hands} (>5).`)); return o; }},
+  {d:26, text:'Savaitgalį oras buvo prastas, ir pajutai, kad pradėjo šlubuoti sveikata. Laikas nusipirkti vaistų.', src:[],
    info:()=>`Pigūs vaistai – ${eur(pv('medicine')[0])} (10 % tikimybė pasveikti)<br>Vidutiniai – ${eur(pv('medicine')[1])} (60 % tikimybė)<br>Brangūs – ${eur(pv('medicine')[2])} (100 % – pasveiksi iš karto)<br>Jei nepasveiksi, teks pirkti dar kartą.`,
    skill:'Pasveikimas priklauso nuo tavo pasirinkimo ir sėkmės.', cat:['Išlaidos','Išlaidų kategorija – sveikata'],
    medicine:true,
@@ -504,41 +504,41 @@ const EVENTS = [
    skill:'Šiai kelionei sugebėjimai įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – transportas'],
    options(s){
      if(s.choices.home==='parents'){ const cake=s.skills.cook>7?3:6;
-       return [opt('Nupirkti gėlių',[E('pramogos',-10,'Gėlės šeimos šventei')], 'Gyveni su tėvais, kelionės nereikia, bet reikia dovanos.'), opt('Iškepti pyragą',[E('pramogos',-cake,'Pyrago produktai')], s.skills.cook>7?`Maisto gaminimas ${s.skills.cook} (>7) → ${eur(cake)}.`:''), opt('Nieko nedovanoti',[])]; }
+       return [opt('Nupirkti gėlių',[E('pramogos',-10,'Gėlės šeimos šventei')], 'Gyveni su tėvais, todėl važiuoti niekur nereikia, bet reikia dovanos.'), opt('Iškepti pyragą',[E('pramogos',-cake,'Produktai pyragui')], s.skills.cook>7?`Maisto gaminimas ${s.skills.cook} (>7) → ${eur(cake)}.`:''), opt('Nieko nedovanoti',[])]; }
      const o=[opt('Važiuoti traukiniu',[E('transportas',-pv('train')*2,'Traukinio bilietai')]), opt('Nevažiuoti',[], 'Sutaupai, bet šventę praleidi.')];
      if(s.choices.transport==='car') o.splice(1,0,opt('Važiuoti automobiliu',[E('transportas',-(pv('train')*2+4),'Degalai kelionei')]));
-     else o.splice(1,0,opt('Pavėžėjimas su bendrakeleiviais',[E('transportas',-5,'Pavėžėjimas')], 'Dalijatės kelionės išlaidas.'));
+     else o.splice(1,0,opt('Pavėžėjimas su bendrakeleiviais',[E('transportas',-5,'Pavėžėjimas')], 'Dalijatės kelionės išlaidomis.'));
      return o;
    }},
   {d:28, text:'Draugas siūlo papildomą darbą: šeštadienį padėti renginyje.', src:['mma'],
    info:()=>`Užmokestis – ${eur(pv('hourly'))} už valandą (į rankas)<br>Visa diena – 8 val., pusė dienos – 4 val.`,
-   skill:'Darbštumas >7 – dirbi taip gerai, kad gauni 50 % priedą.<br>Darbštumas <4 – darbas nesiseka, sumokama už 25 % mažiau valandų.', cat:['Pajamos','Pajamų kategorija – kitos pajamos'],
+   skill:'Darbštumas >7 – dirbi taip gerai, kad gauni 50 % priedą.<br>Darbštumas <4 – darbas nesiseka, todėl sumokama už 25 % mažiau valandų.', cat:['Pajamos','Pajamų kategorija – kitos pajamos'],
    options(s){ const w=s.skills.work, k=w<4?0.75:1, mult=w>7?1.5:1;
      const pay = h => pv('hourly')*h*k*mult, c = h => `Darbštumas ${w} → ${h*k} val. × ${eur(pv('hourly'))}${mult>1?' × 1,5':''} = ${eur(pay(h))}.`;
      return [opt('Dirbti visą dieną',[E('kitos',pay(8),'Papildomas darbas')], c(8)), opt('Dirbti pusę dienos',[E('kitos',pay(4),'Papildomas darbas')], c(4)), opt('Atsisakyti',[])]; }},
   {d:29, text:'Baigėsi dantų pasta, šampūnas ir skalbimo priemonės.', src:[],
    info:()=>`Žinomų prekių ženklų prekės – ${eur(pv('hygiene'))}<br>Parduotuvės prekės ženklo prekės – 9 €<br>Nepirkti – 0 €`,
    skill:'Sugebėjimai šioms išlaidoms įtakos neturi.', cat:['Išlaidos','Išlaidų kategorija – sveikata (higiena)'],
-   options(){ return [opt('Pirkti žinomų ženklų',[E('sveikata',-pv('hygiene'),'Higienos prekės')]), opt('Pirkti pigesnes',[E('sveikata',-9,'Pigesnės higienos prekės')]), opt('Nepirkti',[], 'Sutaupei, bet draugai pradeda laikytis atstumo…')]; }},
-  {d:30, text:'Mėnesio pabaiga. Susiskaičiuok savo pajamas ir išlaidas. Kiek pinigų liko? Ar pavyko mėnesį baigti su didesne suma nei pradžioje?', src:[],
-   info:'Ką darysi su likusiais pinigais? Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?',
+   options(){ return [opt('Pirkti žinomų prekių ženklų',[E('sveikata',-pv('hygiene'),'Higienos prekės')]), opt('Pirkti pigesnes',[E('sveikata',-9,'Pigesnės higienos prekės')]), opt('Nepirkti',[], 'Sutaupei, bet draugai pradeda laikytis atstumo…')]; }},
+  {d:30, text:'Mėnesio pabaiga. Suskaičiuok savo pajamas ir išlaidas. Kiek pinigų liko? Ar pavyko mėnesį baigti su didesne suma nei pradžioje?', src:[],
+   info:'Ką darysi su likusiais pinigais? Ar verta stengtis sutaupyti kuo daugiau, jei dėl to neišnaudoji kitų gyvenimo teikiamų galimybių?',
    skill:'Simuliacijos pabaiga.', cat:['Rezultatas','Rezultatas = sąskaitoje likę pinigai + santaupos'],
    options(){ return [opt('Baigti mėnesį',[],'')]; }}
 ];
 
 const FRIENDS = [
-  {n:'LSP / ISIC pažymėjimas', d:'Studento pažymėjimas suteikia nuolaidas viešajam transportui, traukiniams, muziejams, parduotuvėms ir paslaugoms.', u:'https:\/\/sgv.vusa.lt/en/lsp-and-isic', t:'VU SA: LSP ir ISIC'},
-  {n:'Nuolatiniai viešojo transporto bilietai', d:'Studentai Vilniuje ir Kaune važiuoja su 80 % nuolaida, todėl 30 dienų bilietas kainuoja tik kelis eurus.', u:'https:\/\/judu.lt/en/naudinga-informacija-studentams', t:'„Judu“: informacija studentams'},
+  {n:'LSP / ISIC pažymėjimas', d:'Studento pažymėjimas suteikia nuolaidų viešajame transporte, traukiniuose, muziejuose, parduotuvėse ir įvairioms paslaugoms.', u:'https:\/\/sgv.vusa.lt/en/lsp-and-isic', t:'VU SA: LSP ir ISIC'},
+  {n:'Ilgalaikiai viešojo transporto bilietai', d:'Studentai Vilniuje ir Kaune važiuoja su 80 % nuolaida, todėl 30 dienų bilietas kainuoja tik kelis eurus.', u:'https:\/\/judu.lt/en/naudinga-informacija-studentams', t:'„Judu“: informacija studentams'},
   {n:'Valstybės remiamos paskolos', d:'Paskola studijų kainai ar gyvenimo išlaidoms padengti su valstybės palūkanų subsidija. Grąžinti pradedama tik baigus studijas.', u:'https:\/\/vilniustech.lt/statybos-fakultetas/naujausia-informacija/naujienu-blokas/aktualu-studentams-viskas-ka-reikia-zinoti-apie-valstybes-remiamas-paskolas/346604?nid=371213', t:'VILNIUS TECH: viskas apie valstybės remiamas paskolas'},
   {n:'Stipendijos', d:'Skatinamosios, socialinės, vardinės ir vienkartinės stipendijos už mokslą, sportą ar visuomeninę veiklą.', u:'https:\/\/www.tf.vu.lt/studentams/jusu-galimybes/stipendijos-ir-finansine-parama/', t:'VU: stipendijos ir finansinė parama'},
-  {n:'Būsto nuomos dalies kompensacija', d:'Nuomojantis būstą oficialiai, mažas pajamas turintys gyventojai gali gauti dalį nuomos mokesčio kompensaciją iš savivaldybės.', u:'https:\/\/finonamai.lt/informacija/miesto-savivaldybes-teikiama-busto-nuomos-kompensacija/', t:'Kas yra būsto nuomos kompensacija ir kaip ją gauti'},
+  {n:'Būsto nuomos dalies kompensacija', d:'Nuomojantis būstą oficialiai, mažas pajamas turintys gyventojai gali gauti iš savivaldybės dalies nuomos mokesčio kompensaciją.', u:'https:\/\/finonamai.lt/informacija/miesto-savivaldybes-teikiama-busto-nuomos-kompensacija/', t:'Kas yra būsto nuomos kompensacija ir kaip ją gauti'},
   {n:'Savanoriavimas', d:'Suteikia patirties, pažinčių ir papildomų balų stojant. Universitetuose už visuomeninę veiklą skiriamos stipendijos.', u:'https:\/\/youth.europa.eu/go-abroad/volunteering/lt/in-the-country_lt', t:'Europos jaunimo portalas: savanorystė Lietuvoje'},
-  {n:'Antrepreneriškumas', d:'Savo idėjos ar verslo kūrimas. Universitetai ir valstybė siūlo inkubatorius, mentorius ir paramą pradedantiesiems.', u:'https:\/\/startuplithuania.com', t:'Startup Lithuania'},
+  {n:'Verslumas', d:'Savo idėjos ar verslo kūrimas. Universitetai ir valstybė siūlo verslo inkubatorius, mentorius ir paramą pradedantiesiems.', u:'https:\/\/startuplithuania.com', t:'Startup Lithuania'},
   {n:'Geras mokymasis', d:'Geri rezultatai atveria skatinamąsias stipendijas ir valstybės finansuojamą studijų vietą.', u:'https:\/\/www.tf.vu.lt/studentams/jusu-galimybes/stipendijos-ir-finansine-parama/', t:'VU: skatinamosios stipendijos'},
   {n:'Sportas', d:'Universitetų komandose sportuojama nemokamai, o už pasiekimus skiriamos stipendijos.', u:'https:\/\/www.ssc.vu.lt/sportuok/rinktines/rinktines', t:'VU sporto rinktinės'},
   {n:'Mainų programos', d:'„Erasmus+“ leidžia semestrą studijuoti užsienyje ir gauti stipendiją pragyvenimui.', u:'https:\/\/erasmus-plus.ec.europa.eu/lt/opportunities/individuals/students/studying-abroad', t:'„Erasmus+“: studijos užsienyje'},
   {n:'Investavimas', d:'Ilgainiui net nedidelės reguliariai investuojamos sumos gali augti dėl sudėtinių palūkanų.', u:'https:\/\/www.lb.lt/lt/komentarai/pasauline-taupymo-diena-trys-klausimai-ir-atsakymai-i-juos-padesiantys-stiprinti-finansini-atsparuma', t:'Lietuvos bankas: taupymas ir finansinis atsparumas'},
-  {n:'Išlaidų ir pajamų planavimas', d:'Biudžeto planas padeda žinoti, kur dingsta pinigai, ir susitaupyti netikėtoms išlaidoms.', u:'https:\/\/www.lb.lt/lt/naujienos/finansinio-svietimo-savaite-patarimai-vaikams-ir-paaugliams-kaip-tvarkyti-savo-pinigus', t:'Lietuvos bankas: kaip tvarkyti savo pinigus'}
+  {n:'Išlaidų ir pajamų planavimas', d:'Biudžeto planas padeda žinoti, kur dingsta pinigai, ir sutaupyti netikėtoms išlaidoms.', u:'https:\/\/www.lb.lt/lt/naujienos/finansinio-svietimo-savaite-patarimai-vaikams-ir-paaugliams-kaip-tvarkyti-savo-pinigus', t:'Lietuvos bankas: kaip tvarkyti savo pinigus'}
 ];
 
 /* =========================================================
@@ -546,14 +546,14 @@ const FRIENDS = [
    ========================================================= */
 const AV = {
   gender:{n:'Lytis', o:[['m','Vaikinas'],['f','Mergina']]},
-  face:{n:'Veido forma', o:[['oval','Ovali'],['round','Apvali'],['square','Kvadratinė'],['heart','Širdies'],['long','Pailga']]},
-  hairColor:{n:'Plaukų spalva', sw:true, o:[['#1d1a1a','Juoda'],['#4a2f1e','Tamsiai ruda'],['#8a5a35','Šviesiai ruda'],['#e3c27a','Šviesi'],['#b4451f','Ruda-raudona'],['#b9b9b9','Žila'],['#7FE3C7','Mėtinė']]},
-  hair:{n:'Šukuosena', o:[['short','Trumpa'],['side','Šoninė sklastymo'],['spiky','Ežiukas'],['long','Ilgi plaukai'],['curly','Garbanos'],['bun','Kuodas'],['pony','Uodega'],['bald','Plikai']]},
+  face:{n:'Veido forma', o:[['oval','Ovali'],['round','Apvali'],['square','Kvadratinė'],['heart','Širdies formos'],['long','Pailga']]},
+  hairColor:{n:'Plaukų spalva', sw:true, o:[['#1d1a1a','Juoda'],['#4a2f1e','Tamsiai ruda'],['#8a5a35','Šviesiai ruda'],['#e3c27a','Šviesi'],['#b4451f','Rudai raudona'],['#b9b9b9','Žila'],['#7FE3C7','Mėtinė']]},
+  hair:{n:'Šukuosena', o:[['short','Trumpa'],['side','Sušukuota į šoną'],['spiky','Ežiukas'],['long','Ilgi plaukai'],['curly','Garbanos'],['bun','Kuodas'],['pony','Uodega'],['bald','Plika galva']]},
   eyeColor:{n:'Akių spalva', sw:true, o:[['#6b3f1f','Rudos'],['#3f7fbf','Mėlynos'],['#3f8f5a','Žalios'],['#8a959b','Pilkos'],['#b07a2a','Gintarinės'],['#222222','Juodos']]},
   skin:{n:'Odos spalva', sw:true, o:[['#f6d7c0','Labai šviesi'],['#eec1a0','Šviesi'],['#d9a27b','Vidutinė'],['#b87a52','Tamsesnė'],['#8d5a3b','Tamsi'],['#5e3b28','Labai tamsi']]},
   brows:{n:'Antakių forma', o:[['straight','Tiesūs'],['arched','Lenkti'],['thick','Stori'],['thin','Ploni'],['raised','Pakelti']]},
-  eyes:{n:'Akių forma', o:[['round','Apvalios'],['almond','Migdolo'],['narrow','Siauros'],['big','Didelės'],['droopy','Nuleistais kampučiais']]},
-  bg:{n:'Fono spalva', sw:true, o:[['#7FE3C7','Mėtinė'],['#FCE38A','Geltona'],['#FF6B6B','Koralinė'],['#9ED8F0','Dangaus mėlyna'],['#FFB37A','Abrikosinė'],['#F7F5EF','Kreminė']]}
+  eyes:{n:'Akių forma', o:[['round','Apvalios'],['almond','Migdolinės'],['narrow','Siauros'],['big','Didelės'],['droopy','Nuleistais kampučiais']]},
+  bg:{n:'Fono spalva', sw:true, o:[['#7FE3C7','Mėtinė'],['#FCE38A','Geltona'],['#FF6B6B','Koralinė'],['#9ED8F0','Žydra'],['#FFB37A','Abrikosinė'],['#F7F5EF','Kreminė']]}
 };
 const FIELDS = ['Ekonomika ir verslas','Informatika','Medicina','Teisė','Psichologija','Inžinerija','Matematika','Biologija','Filologija','Istorija','Komunikacija','Politikos mokslai','Fizika','Chemija','Menai'];
 const AV_DEFAULT = {gender:'m',face:'oval',hairColor:'#4a2f1e',hair:'short',eyeColor:'#6b3f1f',skin:'#eec1a0',brows:'straight',eyes:'almond',bg:'#7FE3C7'};
@@ -759,11 +759,11 @@ function renderJoin(){
   <section class="hero">
     <span class="tag">Simuliacija</span>
     <h1>Turtingiausias studentas Lietuvoje</h1>
-    <p style="max-width:560px;opacity:.9">Tu – pirmo kurso studentas didžiausiame Lietuvos universitete. Mėnesį pradedi su <b>${START} €</b>. Kiekvieną dieną nutinka kas nors naujo, o tu sprendi, kaip elgtis su pinigais. Kas klasėje mėnesį baigs turtingiausias?</p>
+    <p style="max-width:560px;opacity:.9">Tu – pirmo kurso studentas (-ė) didžiausiame Lietuvos universitete. Mėnesio pradžioje turi <b>${START} €</b>. Kiekvieną dieną nutinka kas nors naujo, o tu sprendi, kaip elgtis su pinigais. Kas iš klasės mėnesį baigs turtingiausias (-a)?</p>
   </section>
   <div class="card narrow" style="margin-top:16px">
     <h2>Prisijunk prie žaidimo</h2>
-    <label class="field"><span>Žaidimo kodas (matai mokytojo ekrane)</span><input class="code" type="text" id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(PARAMS.kodas||'')}"></label>
+    <label class="field"><span>Žaidimo kodas (jį matai mokytojo ekrane)</span><input class="code" type="text" id="code" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(PARAMS.kodas||'')}"></label>
     <label class="field"><span>Vardas ir pavardės pirmoji raidė</span><input type="text" id="name" maxlength="40" autocomplete="off" value="${esc(S.name)}"></label>
     <div class="row end"><button class="btn mint big" id="join">Prisijungti</button></div>
   </div>`;
@@ -775,7 +775,7 @@ function renderJoin(){
       S.id=r.id; S.gameId=r.gameId; S.name=$('#name').value.trim();
       const R=r.restore;
       if(R && R.name){ Object.assign(S, {field:R.field||'', avatar:R.avatar||S.avatar, choices:R.choices||{}, skills:R.skills||S.skills, ready:!!R.ready, done:R.done||0, ledger:R.ledger||[], pending:null, log:R.log||{}, badges:R.badges||[], tickets:R.tickets||0, lotteryDone:!!R.lotteryDone, lotterySeen:!!R.lotterySeen, lotteryClaimed:!!R.lotteryClaimed, everRed:!!R.everRed});
-        saveLocal(); toast('Sveikas sugrįžęs! Tavo pažanga atkurta.'); renderStudent(); return; }
+        saveLocal(); toast('Sveiki sugrįžę! Tavo žaidimas atkurtas.'); renderStudent(); return; }
       push(); goS('avatar');
     }catch(e){ toast('Nepavyko prisijungti: '+e); b.disabled=false; }
   };
@@ -821,7 +821,7 @@ function renderSkills(){
   const used=pointsUsed(), left=MAX_POINTS-used;
   app.innerHTML = `
   <div class="stack narrow">
-    <div><h2>3. Sugebėjimai</h2><p class="muted">Kiekvienam sugebėjimui skirk nuo 1 iki 10 taškų. Iš viso turi ${MAX_POINTS} taškų ir turi išnaudoti visus. Patvirtinus jų pakeisti nebegalėsi.</p></div>
+    <div><h2>3. Sugebėjimai</h2><p class="muted">Kiekvienam sugebėjimui skirk nuo 1 iki 10 taškų. Iš viso turi ${MAX_POINTS} taškų – paskirstyk juos visus. Patvirtinęs (-usi) jų nebegalėsi pakeisti.</p></div>
     <div class="card"><div class="row"><div><div class="note">Liko paskirstyti</div><div class="points">${left}</div></div><span class="spacer"></span><div class="note" style="text-align:right">Panaudota<br><b>${used}</b> / ${MAX_POINTS}</div></div></div>
     <div class="card">
       ${SKILLS.map(s=>`<div class="skill" data-k="${s.k}">
@@ -882,7 +882,7 @@ function renderDay(){
     </div>
     ${ev.savings&&!P.saved?`<div class="card" style="margin-top:14px">
       <h3>Kiek pinigų atsidėsi taupyti?</h3>
-      <p class="note">Sutaupyti pinigai perkeliami į taupymo sąskaitą ir šį mėnesį nebegali būti išleisti, bet skaičiuojami į galutinį rezultatą. Dabar sąskaitoje: <b>${eur(balance())}</b>.</p>
+      <p class="note">Sutaupyti pinigai perkeliami į taupymo sąskaitą. Šį mėnesį jų nebegalėsi išleisti, bet jie įskaičiuojami į galutinį rezultatą. Dabar sąskaitoje: <b>${eur(balance())}</b>.</p>
       <div class="row"><input type="number" id="saveAmt" min="0" step="5" inputmode="numeric" placeholder="0" style="max-width:160px"><button class="btn mint" id="saveBtn">Atidėti</button></div>
     </div>`:''}
     ${P.fail?`<div class="choices">${options.map((o,i)=>`<button class="opt choice" data-i="${i}"><span><b>${o.label}</b><small>${o.calc}</small></span>${amtHtml(o.entries)}</button>`).join('')}</div>`:''}`;
@@ -992,9 +992,9 @@ function receiptHtml(openItems){
 function discussionHtml(){
   return `<div class="grid2" style="margin-top:18px">
     <div class="sticky"><h2>Aptarkime</h2>
-      <p>Ar pavyko mėnesį baigti su didesniu pinigų kiekiu sąskaitoje?</p>
+      <p>Ar pavyko mėnesio pabaigoje sąskaitoje turėti daugiau pinigų nei pradžioje?</p>
       <p><b>Ką darysi su likusiais pinigais?</b></p>
-      <p style="margin:0"><b>Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?</b></p>
+      <p style="margin:0"><b>Ar verta stengtis sutaupyti kuo daugiau, jei dėl to neišnaudoji kitų gyvenimo teikiamų galimybių?</b></p>
     </div>
     <div class="sticky r"><h2>Ką mato mokiniai</h2>
       <p style="margin:0">Savo galutinę sumą ir vietą klasėje, išlaidų struktūrą, kasos čekį su visais įrašais, savo LSP pažymėjimą ir žemiau esantį „finansinių draugų“ sąrašą su paaiškinimais ir nuorodomis.</p>
@@ -1025,8 +1025,8 @@ function renderEnd(){
         <h1 style="margin-top:10px">${esc(S.name)}</h1>
         <div style="opacity:.8;font-size:14px">Iš viso turi (sąskaita + santaupos)</div>
         <div class="big">${eur(t.total)}</div>
-        <p style="margin:8px 0 0">${diff>=0?`Mėnesį baigei su <b>${eur(diff)}</b> daugiau, nei pradėjai.`:`Mėnesį baigei su <b>${eur(-diff)}</b> mažiau, nei pradėjai.`}</p>
-        ${showRank&&place?`<p style="margin:6px 0 0;font-size:20px"><b>${place} vieta</b> iš ${LB.length}</p>`:`<p style="opacity:.75;margin:6px 0 0">Vietą klasėje pamatysi, kai mokytojas paskelbs rezultatus.</p>`}
+        <p style="margin:8px 0 0">${diff>=0?`Mėnesio pabaigoje turi <b>${eur(diff)}</b> daugiau nei pradžioje.`:`Mėnesio pabaigoje turi <b>${eur(-diff)}</b> mažiau nei pradžioje.`}</p>
+        ${showRank&&place?`<p style="margin:6px 0 0;font-size:20px">Vieta klasėje: <b>${place}</b> iš ${LB.length}</p>`:`<p style="opacity:.75;margin:6px 0 0">Vietą klasėje pamatysi, kai mokytojas paskelbs rezultatus.</p>`}
       </div>
     </div>
   </section>
@@ -1041,9 +1041,9 @@ function renderEnd(){
       ${exp.length?exp.map(([n,v])=>`<div style="margin-bottom:10px"><div class="row" style="font-size:15px"><span>${n}</span><span class="spacer"></span><b>${eur(v)}</b><span class="mono" style="width:48px;text-align:right">${Math.round(v/t.exp*100)} %</span></div><div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join(''):'<p>Šį mėnesį nieko neišleidai.</p>'}
     </div>
     <div class="sticky r"><h2>Aptarkime</h2>
-      <p>Ar pavyko mėnesį baigti su didesniu pinigų kiekiu sąskaitoje?</p>
+      <p>Ar pavyko mėnesio pabaigoje sąskaitoje turėti daugiau pinigų nei pradžioje?</p>
       <p><b>Ką darysi su likusiais pinigais?</b></p>
-      <p style="margin:0"><b>Ar verta stengtis kuo daugiau taupyti, kad neišnaudotumėte kitų gyvenimo duodamų galimybių?</b></p>
+      <p style="margin:0"><b>Ar verta stengtis sutaupyti kuo daugiau, jei dėl to neišnaudoji kitų gyvenimo teikiamų galimybių?</b></p>
     </div>
   </div>
   ${(S.badges||[]).length?`<div class="card" style="margin-top:22px"><h2>Tavo ženkliukai</h2><div class="badge-list">${S.badges.map(id=>`<div class="badge-item">${badgeSVG(id,44)}<div><b>${BADGE[id].n}</b><div class="note">${BADGE[id].d}</div></div></div>`).join('')}</div></div>`:''}
@@ -1056,18 +1056,18 @@ function renderEnd(){
    ŽENKLIUKAI, LOTERIJA, BALSAVIMAI, REITINGAS
    ========================================================= */
 const LOTTERY_PRICE = 3;
-const DIY = ['Susilopyti senus','Nusikirpti pačiam','Susitaisyti pačiam','Pačio pagaminta dovana','Iškepti pyragą','Pasigaminti namuose','Atsinešti iš namų'];
+const DIY = ['Susilopyti senus','Nusikirpti pačiam','Susitaisyti pačiam','Paties pagaminta dovana','Pačio pagaminta dovana','Iškepti pyragą','Pasigaminti namuose','Atsinešti iš namų'];
 const BADGES = [
   {id:'saver',   n:'Taupytojas',      d:'Atidėjo taupymui bent 100 €.', c:'#7FE3C7', g:'€'},
   {id:'spender', n:'Išlaidūnas',      d:'Per mėnesį išleido daugiau nei 1000 €.', c:'#FF6B6B', g:'$'},
   {id:'fun',     n:'Pramogautojas',   d:'Pramogoms išleido bent 120 €.', c:'#FCE38A', g:'♫'},
   {id:'scholar', n:'Stipendininkas',  d:'Gavo bent 2 stipendijas.', c:'#9ED8F0', g:'★'},
-  {id:'worker',  n:'Uždarbiautojas',  d:'Ėmėsi papildomo darbo šeštadienį.', c:'#FFB37A', g:'+'},
+  {id:'worker',  n:'Darbštuolis',     d:'Ėmėsi papildomo darbo šeštadienį.', c:'#FFB37A', g:'+'},
   {id:'handy',   n:'Auksinės rankos', d:'Bent 3 kartus ką nors pasigamino ar susitaisė pats.', c:'#FCE38A', g:'✂'},
   {id:'minimal', n:'Minimalistas',    d:'Bent 10 dienų neišleido nė cento.', c:'#F7F5EF', g:'0'},
   {id:'planner', n:'Planuotojas',     d:'Nuomą ar sąskaitas sumokėjo laiku ir visą mėnesį neturėjo neigiamo likučio.', c:'#9ED8F0', g:'✓'},
   {id:'gambler', n:'Azartininkas',    d:'Nusipirko bent 5 loterijos bilietus.', c:'#FF6B6B', g:'?'},
-  {id:'lucky',   n:'Laimės kūdikis',  d:'Laimėjo loteriją.', c:'#7FE3C7', g:'♣'},
+  {id:'lucky',   n:'Laimės numylėtinis',d:'Laimėjo loteriją.', c:'#7FE3C7', g:'♣'},
   {id:'red',     n:'Raudonoje zonoje',d:'Sąskaitos likutis nukrito žemiau nulio.', c:'#FF6B6B', g:'!'}
 ];
 const BADGE = Object.fromEntries(BADGES.map(b=>[b.id,b]));
@@ -1148,7 +1148,7 @@ const SC = (()=>{
     25:()=>sky(Y)+R(50,80,90,70,C,3)+R(40,66,110,18,C,3)+P('M95 66v84',Y)+P('M95 66q-30-30-30 0zM95 66q30-30 30 0z',Y)+R(190,100,90,50,W,4)+P('M190 116q12 10 22 0q12 10 22 0q12 10 22 0q12 10 24 0',M)+P('M210 100v-20M235 100v-20M260 100v-20')+P('M210 72q-4-6 0-10q4 4 0 10M235 72q-4-6 0-10q4 4 0 10M260 72q-4-6 0-10q4 4 0 10',C),
     26:()=>sky(G)+cloud(40,40)+cloud(200,30)+P('M50 50l-6 14M64 50l-6 14M210 40l-6 14M226 40l-6 14',B)+R(60,90,22,70,W,11)+Ci(71,148,14,C)+P('M71 140v-40',C)+R(130,90,50,66,W,4)+R(126,80,58,14,O,3)+T(155,132,'+',30,C)+R(220,100,70,56,B,4)+P('M240 100q15-24 30 0',W),
     27:()=>sky()+ground(140)+P('M180 140v-50l50-40l50 40v50z',Y)+P('M220 106q10-10 10 2q0 10-10 16q-10-6-10-16q0-12 10-2z',C)+R(10,90,120,46,C,8)+R(20,98,24,18,B)+R(52,98,24,18,B)+R(84,98,24,18,B)+Ci(36,138,9,N)+Ci(104,138,9,N)+P('M140 160h40',W),
-    28:()=>sky(M)+R(40,90,60,60,O,2)+R(60,50,60,60,O,2)+P('M40 104h60M60 64h60')+R(160,40,40,110,N,4)+Ci(180,70,14,G)+Ci(180,118,22,G)+R(230,60,60,80,W,4)+P('M260 60v-10h0')+R(244,72,32,24,Y)+T(260,122,'STAFF',11),
+    28:()=>sky(M)+R(40,90,60,60,O,2)+R(60,50,60,60,O,2)+P('M40 104h60M60 64h60')+R(160,40,40,110,N,4)+Ci(180,70,14,G)+Ci(180,118,22,G)+R(230,60,60,80,W,4)+P('M260 60v-10h0')+R(244,72,32,24,Y)+T(260,122,'KOMANDA',11),
     29:()=>R(-2,-2,324,184,B)+floor(140)+P('M40 140v-70q0-10 10-10h20q10 0 10 10v70z',M)+R(50,46,20,14,W)+P('M110 112h100l16 10l-16 10h-100l6-10z',W)+R(226,114,14,16,C,2)+T(160,127,'PASTA',11)+R(250,70,60,70,Y,3)+T(280,112,'AB',16),
     lot:()=>sky(N)+`<g transform="rotate(-8 120 90)">`+R(50,50,140,80,Y,4)+P('M80 50v80',)+T(135,86,'LOTO',18)+T(135,112,'3 €',16,C)+'</g>'+`<g transform="rotate(10 220 100)">`+R(170,64,120,70,M,4)+P('M196 64v70')+T(243,106,'№ 07',16)+'</g>'+`<g stroke="${Y}">`+P('M40 30l6 10M280 30l-6 10M160 20v12M300 150l-10-4M20 150l10-4')+'</g>',
     30:()=>sky(Y)+R(40,30,80,120,N,6)+R(50,40,60,26,M,2)+T(104,60,'?',16,N,'end')+[0,1,2].map(r=>[0,1,2].map(c=>R(50+c*21,76+r*22,16,16,W,2)).join('')).join('')+R(150,26,80,130,W,0)+P('M150 156l10-8l10 8l10-8l10 8l10-8l10 8l10-8l10 8',W)+lines(162,48,6,56,14)+P('M240 120a34 26 0 1 1 60 6l6 10l-10 4v14h-12v-8h-30v8h-12v-14l-8-10z',C)+P('M264 96h14')+Ci(288,112,2,N)
@@ -1186,14 +1186,14 @@ function renderLottery(){
     S.tickets=n; S.lotteryDone=true; computeBadges(); saveLocal(); push(n?`Loterija: ${n} bil.`:'Loterija: nepirko'); renderStudent();
   };
   $('#noLot').onclick=()=>finish(0);
-  $('#buyLot').onclick=()=>{ const n=Math.floor(+inp.value||0); if(n>max){ toast('Tiek bilietų nusipirkti neužtenka pinigų.'); return; } finish(n); };
+  $('#buyLot').onclick=()=>{ const n=Math.floor(+inp.value||0); if(n>max){ toast('Tiek bilietų nusipirkti tau neužteks pinigų.'); return; } finish(n); };
 }
 function checkLottery(){
   const L=SERVER.lottery; if(!L || S.lotterySeen || !S.ready) return;
   S.lotterySeen=true;
   if(L.winnerId && L.winnerId===S.id){
     S.ledger.push({d:SERVER.lotteryDay,cat:'kitos',amt:L.prize,note:'Loterijos laimėjimas',lot:true}); S.lotteryClaimed=true; computeBadges();
-    toast(`Sveikinam! Laimėjai loteriją: +${eur(L.prize)}!`); push('Laimėjo loteriją');
+    toast(`Sveikiname! Laimėjai loteriją: +${eur(L.prize)}!`); push('Laimėjo loteriją');
   } else if(L.winnerId) toast(`Loteriją laimėjo ${L.winnerName}: ${eur(L.prize)}!`);
   saveLocal();
 }
@@ -1256,7 +1256,7 @@ const POLLS = [
   {q:'Ar pirktum loterijos bilietą realiame gyvenime?', o:['Taip','Ne','Galbūt']},
   {q:'Ar verta stengtis kuo daugiau taupyti, jei dėl to atsisakai galimybių?', o:['Taip','Ne','Priklauso nuo situacijos']},
   {q:'Kuris finansinis draugas tau atrodo naudingiausias?', o:['LSP / ISIC','Stipendijos','Valstybės paskolos','„Erasmus+“ mainai']},
-  {q:'Kaip pirmiausia sumažintum išlaidas, jei pritrūktum pinigų?', o:['Maistas','Pramogos','Transportas','Telefonas ir prenumeratos']}
+  {q:'Kurias išlaidas mažintum pirmiausia, jei pritrūktum pinigų?', o:['Maistas','Pramogos','Transportas','Telefonas ir prenumeratos']}
 ];
 function barsHtml(rows, total){
   const max=Math.max(1,...rows.map(r=>r[1]));
@@ -1276,7 +1276,7 @@ function monthStats(st){
     ['Gavo bent vieną stipendiją', has(s=>vals(s).some(v=>/^Gauti .*stipendij/i.test(v)))],
     ['Gavo didžiausią skatinamąją stipendiją', has(s=>(s.log||{})[12]==='Gauti didžiausią stipendiją')],
     ['Turi santaupų', has(s=>s.savings>0)],
-    ['Baigė mėnesį su minusu sąskaitoje', has(s=>s.balance<0)],
+    ['Baigė mėnesį su neigiamu sąskaitos likučiu', has(s=>s.balance<0)],
     ['Pirko loterijos bilietų', has(s=>s.tickets>0)]
   ].concat(BADGES.map(b=>[`Ženkliukas „${b.n}“`, has(s=>(s.badges||[]).includes(b.id))]).filter(r=>r[1]>0));
   return `<div class="card" style="margin-top:22px"><h2>Mėnesio statistika</h2>${rows.map(([l,c])=>{ const pct=Math.round(c/n*100);
@@ -1316,7 +1316,7 @@ function renderTeacher(){
           <thead><tr><th class="rank">#</th><th></th><th>Vardas</th><th>${day>=1&&day<=LAST_DAY?`Bal. ${day} d.`:'Būsena'}</th><th class="n">Iš viso</th></tr></thead>
           <tbody>${ranked.map((s,i)=>`<tr><td class="rank">${i+1}</td><td><span class="av-sm">${avatarSVG(s.avatar)}</span></td><td><b>${esc(s.name)}</b> ${badgesHtml(s.badges)}<div class="note">${esc(s.last||'')}</div></td>
             <td>${!s.ready?'<span class="pending">Kuria profilį…</span>':day<1?'<span class="ok">Pasiruošęs</span>':day>LAST_DAY? (s.done>=LAST_DAY?'<span class="ok">Baigė</span>':`<span class="pending">${s.done}/${LAST_DAY}</span>`) : s.done>=day?'<span class="ok">✓ Apsisprendė</span>':`<span class="pending">Galvoja… (${s.done}/${day})</span>`}</td>
-            <td class="n"><b>${eur(s.total)}</b>${s.savings?`<div class="note">santaupos ${eur(s.savings)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Kol kas niekas neprisijungė. Parodykite mokiniams QR kodą.</p>'}
+            <td class="n"><b>${eur(s.total)}</b>${s.savings?`<div class="note">santaupos ${eur(s.savings)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Kol kas niekas neprisijungė. Parodyk mokiniams QR kodą.</p>'}
       </div>
       ${statsCard?`<div style="margin-top:22px">${statsCard}</div>`:''}
       ${day>LAST_DAY?monthStats(st)+discussionHtml():''}`;
@@ -1324,7 +1324,7 @@ function renderTeacher(){
   <div class="t-grid">
     <div class="stack">
       <div class="card joinbox">
-        <div class="note">Nuskanuok arba įvesk kodą</div>
+        <div class="note">Nuskenuok QR kodą arba įvesk žaidimo kodą</div>
         <div id="qr"></div>
         <div class="code">${d.code}</div>
         <p style="word-break:break-all;margin-top:10px;font-family:var(--mono);font-weight:700;font-size:${d.shortUrl?'18px':'12px'}">${esc(d.shortUrl||d.siteUrl||d.url||'')}</p>
@@ -1343,7 +1343,7 @@ function renderTeacher(){
       <div class="card"><h3>Lenta</h3>${T.feed.length?T.feed.slice(0,6).map(f=>`<div class="feed">${f.b?badgeSVG(f.b,28):'<span class="feed-dot"></span>'}<span>${f.t}</span></div>`).join(''):'<p class="note" style="margin:0">Čia atsiras pranešimai apie ženkliukus ir loteriją.</p>'}</div>
       <div class="card"><h3>Balsavimas</h3>
         ${PR&&PR.P.open?`<p style="margin:0 0 8px"><b>${esc(PR.P.q)}</b></p><p class="note">Balsavo ${PR.n} iš ${st.length}</p><div class="row"><button class="btn mint" id="showPoll">Rodyti rezultatus</button><button class="btn line" id="closePoll">Baigti</button></div>`:`
-          <select id="pollSel">${POLLS.map((p,i)=>`<option value="${i}">${esc(p.q)}</option>`).join('')}<option value="c">Savas klausimas…</option></select>
+          <select id="pollSel">${POLLS.map((p,i)=>`<option value="${i}">${esc(p.q)}</option>`).join('')}<option value="c">Savo klausimas…</option></select>
           <div id="customPoll" class="hidden" style="margin-top:8px"><input type="text" id="pq" placeholder="Klausimas"><input type="text" id="po" placeholder="Atsakymai, atskirti kableliais" style="margin-top:8px"></div>
           <div class="row" style="margin-top:10px"><button class="btn mint" id="startPoll">Pradėti balsavimą</button>${PR?'<button class="btn line" id="showPoll">Paskutiniai rezultatai</button>':''}</div>`}
       </div>
@@ -1357,7 +1357,7 @@ function renderTeacher(){
   </div>`;
   try{ if(window.QRCode){ new QRCode($('#qr'), {text:studentLink(), width:200, height:200, colorDark:'#192D35', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); } else $('#qr').innerHTML=`<img alt="QR kodas" width="200" height="200" src="https:\/\/api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(studentLink())}">`; }catch(e){}
   const setD = async n => { try{ await api('setDay', T.pin, n); await refreshTeacher(true); }catch(e){ toast(String(e)); } };
-  if($('#next')) $('#next').onclick=()=>{ if(day>=1 && day<=LAST_DAY && doneN<st.length && !armed('next')) { toast(`Dar ${st.length-doneN} mokiniai neapsisprendė. Paspausk dar kartą, jei vis tiek nori tęsti.`); return; } setD(day+1); };
+  if($('#next')) $('#next').onclick=()=>{ if(day>=1 && day<=LAST_DAY && doneN<st.length && !armed('next')) { toast(`Neapsisprendusių mokinių: ${st.length-doneN}. Paspausk dar kartą, jei vis tiek nori tęsti.`); return; } setD(day+1); };
   $('#prev').onclick=()=>setD(day-1);
   $('#newgame').onclick=async()=>{ if(!armed('new')){ toast('Paspausk dar kartą, kad pradėtum naują žaidimą.'); return; } try{ T.data=await api('newGame',T.pin); T.feed=[]; T.seen={}; T.lotSeen=false; renderTeacher(); }catch(e){ toast(String(e)); } };
   app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ T.view=b.dataset.view; renderTeacher(); });

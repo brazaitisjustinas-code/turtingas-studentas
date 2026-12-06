@@ -1,6 +1,6 @@
 # „Turtingiausias studentas“: GitHub Pages versija
 
-Žaidimo puslapis guli **GitHub Pages**, o mokinių duomenys keliauja į tavo **Google lentelę** per nedidelį Apps Script serverį. Todėl žaidžia visa klasė vienu metu, mokytojo skydas mato visus mokinius, o viršuje nebėra Apps Script juostos.
+Žaidimo puslapis yra **GitHub Pages**, o mokinių duomenys keliauja į tavo **Google lentelę** per nedidelį Apps Script serverį. Todėl žaidžia visa klasė vienu metu, mokytojo skydas mato visus mokinius, o viršuje nebėra Apps Script juostos.
 
 Failai:
 - `index.html`: žaidimas (keliauja į GitHub).
@@ -36,7 +36,7 @@ TinyURL nuorodą nukreipk į GitHub adresą. Jei TinyURL nuorodos keisti negali,
 
 ## 4. Žaidimas pamokoje
 - **Mokytojo skydas:** GitHub adresas su `?mokytojas` gale, pvz., `https://tavovardas.github.io/turtingiausias-studentas/?mokytojas`. Įvesk PIN.
-- **Mokiniai** nuskanuoja QR kodą skyde (jis veda į GitHub puslapį su jau įrašytu kodu) arba atsidaro adresą ir įveda 4 skaitmenų kodą.
+- **Mokiniai** nuskenuoja QR kodą skyde (jis veda į GitHub puslapį su jau įrašytu kodu) arba atsidaro adresą ir įveda 4 skaitmenų kodą.
 - Toliau viskas kaip anksčiau: **Pradėti mėnesį**, **Kita diena**, reitingas kas 5 dienas, loterija, balsavimai, **Paskelbti rezultatus**, **Naujas žaidimas**.
 - Visi duomenys ir rezultatai kaupiami Google lentelės lape „Mokiniai“.
 

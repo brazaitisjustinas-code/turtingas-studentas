@@ -2,7 +2,7 @@
 
 Žaidimo puslapis yra **GitHub Pages**, o mokinių duomenys keliauja į tavo **Google lentelę** per nedidelį Apps Script serverį. Todėl žaidžia visa klasė vienu metu, mokytojo skydas mato visus mokinius, o viršuje nebėra Apps Script juostos.
 
-Failai:
+Failai (repozitorijos aplanke `studentas/`):
 - `index.html`: žaidimas (keliauja į GitHub).
 - `config.js`: viena eilutė su serverio adresu (keliauja į GitHub).
 - `Code.gs`: serveris (keliauja į Apps Script).
@@ -35,13 +35,14 @@ Diegti reikia vieną kartą, tai užtrunka apie 10 minučių.
 TinyURL nuorodą nukreipk į GitHub adresą. Jei TinyURL nuorodos keisti negali, susikurk naują ir ją įrašyk į `Code.gs` eilutę `TRUMPA_NUORODA`, tada paskelbk naują versiją.
 
 ## 4. Žaidimas pamokoje
-- **Mokytojo skydas:** GitHub adresas su `?mokytojas` gale, pvz., `https://tavovardas.github.io/turtingiausias-studentas/?mokytojas`. Įvesk PIN.
+- **Žaidimo adresas:** `https://brazaitisjustinas-code.github.io/turtingas-studentas/studentas/`. Pagrindinis adresas `…/turtingas-studentas/` dabar rodo visų žaidimų sąrašą, o senos nuorodos su `?mokytojas` ar kodu automatiškai nukreipiamos į šį aplanką.
+- **Mokytojo skydas:** `https://brazaitisjustinas-code.github.io/turtingas-studentas/studentas/?mokytojas`. Įvesk PIN.
 - **Mokiniai** nuskenuoja QR kodą skyde (jis veda į GitHub puslapį su jau įrašytu kodu) arba atsidaro adresą ir įveda 4 skaitmenų kodą.
 - Toliau viskas kaip anksčiau: **Pradėti mėnesį**, **Kita diena**, reitingas kas 5 dienas, loterija, balsavimai, **Paskelbti rezultatus**, **Naujas žaidimas**.
 - Visi duomenys ir rezultatai kaupiami Google lentelės lape „Mokiniai“.
 
 ## Kai keisi failus
-- Pakeitei `index.html`: GitHub'e atsidaryk failą → **…** → **Upload files** (arba ištrink ir įkelk iš naujo) → **Commit changes**. Puslapis atsinaujins per 1–2 minutes.
+- Pakeitei `index.html`: GitHub'e atsidaryk `studentas/index.html` → **…** → **Upload files** (arba ištrink ir įkelk iš naujo) → **Commit changes**. Puslapis atsinaujins per 1–2 minutes.
 - Pakeitei `Code.gs`: įklijuok Apps Script'e ir paskelbk naują versiją (**Tvarkyti diegimus → ✏️ → nauja versija**).
 - `config.js` keisti nereikia, kol `/exec` adresas tas pats.
 

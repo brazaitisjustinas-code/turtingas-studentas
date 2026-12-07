@@ -4,7 +4,7 @@ Svetainė: https://brazaitisjustinas-code.github.io/turtingas-studentas/ (žaidi
 
 | Aplankas | Žaidimas | Diegimas |
 |---|---|---|
-| `studentas/` | Turtingiausias studentas | [studentas/DIEGIMAS.md](studentas/DIEGIMAS.md) |
+| `turtingas-studentas/` | Turtingiausias studentas | [turtingas-studentas/DIEGIMAS.md](turtingas-studentas/DIEGIMAS.md) |
 | `apgavystes/` | Apgavystė ar tiesa? | [apgavystes/DIEGIMAS.md](apgavystes/DIEGIMAS.md) |
 
-Senos nuorodos su `?mokytojas` ar žaidimo kodu pagrindiniame adrese automatiškai nukreipiamos į `studentas/`.
+Senos nuorodos su `?mokytojas` ar žaidimo kodu pagrindiniame adrese automatiškai nukreipiamos į `turtingas-studentas/`.

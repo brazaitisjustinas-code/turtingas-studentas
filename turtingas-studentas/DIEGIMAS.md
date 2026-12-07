@@ -35,7 +35,7 @@ Diegti reikia vieną kartą, tai užtrunka apie 10 minučių.
 TinyURL nuorodą nukreipk į GitHub adresą. Jei TinyURL nuorodos keisti negali, susikurk naują ir ją įrašyk į `Code.gs` eilutę `TRUMPA_NUORODA`, tada paskelbk naują versiją.
 
 ## 4. Žaidimas pamokoje
-- **Žaidimo adresas:** `https://brazaitisjustinas-code.github.io/turtingas-studentas/turtingas-studentas/`. Pagrindinis adresas `…/turtingas-studentas/` dabar rodo visų žaidimų sąrašą, o senos nuorodos su `?mokytojas` ar kodu automatiškai nukreipiamos į šį aplanką.
+- **Žaidimo adresas:** `https://brazaitisjustinas-code.github.io/turtingas-studentas/turtingas-studentas/`. Pagrindinis adresas `…/turtingas-studentas/` (ir senos nuorodos su `?mokytojas` ar kodu) automatiškai nukreipia į šį aplanką.
 - **Mokytojo skydas:** `https://brazaitisjustinas-code.github.io/turtingas-studentas/turtingas-studentas/?mokytojas`. Įvesk PIN.
 - **Mokiniai** nuskenuoja QR kodą skyde (jis veda į GitHub puslapį su jau įrašytu kodu) arba atsidaro adresą ir įveda 4 skaitmenų kodą.
 - Toliau viskas kaip anksčiau: **Pradėti mėnesį**, **Kita diena**, reitingas kas 5 dienas, loterija, balsavimai, **Paskelbti rezultatus**, **Naujas žaidimas**.

@@ -1,10 +1,7 @@
-# Finansinio raštingumo žaidimai
+# Turtingiausias studentas
 
-Svetainė: https://brazaitisjustinas-code.github.io/turtingas-studentas/ (žaidimų sąrašas)
+Svetainė: https://brazaitisjustinas-code.github.io/turtingas-studentas/ (nukreipia į žaidimą aplanke `turtingas-studentas/`)
 
-| Aplankas | Žaidimas | Diegimas |
-|---|---|---|
-| `turtingas-studentas/` | Turtingiausias studentas | [turtingas-studentas/DIEGIMAS.md](turtingas-studentas/DIEGIMAS.md) |
-| `apgavystes/` | Apgavystė ar tiesa? | [apgavystes/DIEGIMAS.md](apgavystes/DIEGIMAS.md) |
+Žaidimo failai ir diegimas – [turtingas-studentas/DIEGIMAS.md](turtingas-studentas/DIEGIMAS.md).
 
-Senos nuorodos su `?mokytojas` ar žaidimo kodu pagrindiniame adrese automatiškai nukreipiamos į `turtingas-studentas/`.
+Žaidimas „Apgavystė ar tiesa?“ turi atskirą svetainę: https://github.com/brazaitisjustinas-code/apgavyste-ar-tiesa (senas adresas `apgavystes/` nukreipia ten).

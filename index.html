@@ -1,60 +1,6 @@
 <!doctype html>
-<html lang="lt">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finansinio raštingumo žaidimai</title>
-<script>
-/* Senos nuorodos (QR kodas, ?mokytojas, #mokytojas, kodas) veda į „Turtingiausią studentą“ */
-if (location.search || location.hash) location.replace('turtingas-studentas/' + location.search + location.hash);
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap&subset=latin-ext" rel="stylesheet">
-<style>
-:root{--navy:#192D35;--cream:#F7F5EF;--mint:#7FE3C7;--coral:#FF6B6B;--sticky:#FCE38A}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{color:var(--navy);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;min-height:100vh;
-  background-color:var(--cream);
-  background-image:linear-gradient(#192D3514 1px,transparent 1px),linear-gradient(90deg,#192D3514 1px,transparent 1px);
-  background-size:24px 24px}
-main{max-width:880px;margin:0 auto;padding:40px 16px}
-.tag{display:inline-block;font-family:'Space Mono',monospace;font-size:13px;background:var(--sticky);border:2px solid var(--navy);box-shadow:2px 2px 0 var(--navy);padding:2px 10px;transform:rotate(-2deg)}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:18px 0 8px}
-.lead{margin:0 0 28px;max-width:600px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-a.game{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:#fff;border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy);padding:20px;transition:transform .08s,box-shadow .08s}
-a.game:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--navy)}
-a.game:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--navy)}
-.logo{width:48px;height:48px;border:2px solid var(--navy);box-shadow:2px 2px 0 var(--navy);display:grid;place-items:center;font:700 20px 'Space Mono',monospace}
-.mint{background:var(--mint)} .coral{background:var(--coral)}
-h2{margin:0;font-size:22px}
-.game p{margin:0;flex:1}
-.go{align-self:flex-start;font-weight:700;background:var(--navy);color:var(--cream);padding:8px 14px;border:2px solid var(--navy)}
-.foot{margin-top:28px;font-size:14px;opacity:.75}
-</style>
-</head>
-<body>
-<main>
-  <span class="tag">Finansinis raštingumas</span>
-  <h1>Pasirink žaidimą</h1>
-  <p class="lead">Žaidimai apie pinigus, studijas ir finansinį saugumą. Prisijunk prie mokytojo pradėto žaidimo QR kodu arba prisijungimo kodu.</p>
-  <div class="grid">
-    <a class="game" href="turtingas-studentas/">
-      <span class="logo mint">€</span>
-      <h2>Turtingiausias studentas</h2>
-      <p>Mėnuo studento gyvenimo: pajamos, išlaidos, stipendijos ir kasdieniai sprendimai. Kas mėnesio pabaigoje turės daugiausia pinigų?</p>
-      <span class="go">Žaisti →</span>
-    </a>
-    <a class="game" href="apgavystes/">
-      <span class="logo coral">?!</span>
-      <h2>Apgavystė ar tiesa?</h2>
-      <p>Parašyk apgaulingą žinutę ir atpažink klasės draugų apgavystes. Išmok pastebėti finansinius sukčius.</p>
-      <span class="go">Žaisti →</span>
-    </a>
-  </div>
-  <p class="foot">Mokytojui: žaidimo adreso gale pridėk <code>?mokytojas</code>.</p>
-</main>
-</body>
-</html>
+<html lang="lt"><head><meta charset="utf-8"><title>Turtingiausias studentas</title>
+<script>location.replace('turtingas-studentas/' + location.search + location.hash);</script>
+</head><body style="font-family:sans-serif;background:#F7F5EF;color:#192D35;padding:24px">
+<a href="turtingas-studentas/">Atidaryti žaidimą „Turtingiausias studentas“</a>
+</body></html>

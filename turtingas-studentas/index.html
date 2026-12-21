@@ -663,7 +663,8 @@ const local = {
   db(){ let d=ls.get(LOCAL_KEY,null); if(!d){ const days=[6,7,8,10,11,13,14,15,16,17,18,20,21,23,24,25,27,28]; d={code:String(1000+Math.floor(Math.random()*9000)), day:0, gameId:'g'+Date.now(), students:{}, lotteryDay:days[Math.floor(Math.random()*days.length)], lottery:null, poll:null, votes:{}}; ls.set(LOCAL_KEY,d);} return d; },
   getState(){ const d=this.db(); return {code:d.code, day:d.day, gameId:d.gameId, lotteryDay:d.lotteryDay, lottery:d.lottery, poll:d.poll, maxIntel:Math.max(0,...Object.values(d.students).map(s=>s.intel||0))}; },
   join(code,name){ const d=this.db(); if(String(code).trim()!==d.code) return {error:'Neteisingas žaidimo kodas.'}; if(!String(name).trim()) return {error:'Įrašyk savo vardą.'}; const ex=Object.values(d.students).find(x=>String(x.name).trim().toLowerCase()===String(name).trim().toLowerCase()); if(ex) return {id:ex.id, gameId:d.gameId, restore:ex}; const id='s'+Date.now()+Math.random().toString(36).slice(2,6); d.students[id]={id,name:String(name).trim(),done:0,balance:START,savings:0,total:START,intel:0}; ls.set(LOCAL_KEY,d); return {id, gameId:d.gameId}; },
-  save(id,p){ const d=this.db(); const old=d.students[id]; if(!old) return {error:'Mokinys nerastas. Gal mokytojas pradėjo naują žaidimą?'}; if(old.rev>0 && p.rev>0 && p.rev<old.rev) return {ok:true, stale:true}; d.students[id]=Object.assign({id}, p, {updated:Date.now()}); if(p.lotteryDone) this.maybeDraw(d); ls.set(LOCAL_KEY,d); return {ok:true}; },
+  save(id,p){ const d=this.db(); const old=d.students[id]; if(!old) return {error:'Mokinys nerastas. Gal mokytojas pradėjo naują žaidimą?'}; if(old.rev>0 && p.rev>0 && p.rev<=old.rev) return {ok:true, stale:true, rev:old.rev, restore:old}; d.students[id]=Object.assign({id}, p, {updated:Date.now()}); if(p.lotteryDone) this.maybeDraw(d); ls.set(LOCAL_KEY,d); return {ok:true}; },
+  load(id){ const x=this.db().students[id]; return x?{restore:x, rev:x.rev||0}:{error:'Mokinys nerastas.'}; },
   leaderboard(){ return Object.values(this.db().students).map(s=>({id:s.id,name:s.name,done:s.done||0,total:s.total??START,avatar:s.avatar||null,badges:s.badges||[],mg:s.mgBest||0})).sort((a,b)=>b.total-a.total); },
   teacherData(pin){ if(String(pin)!=='1234') throw new Error('Neteisingas PIN kodas.'); const d=this.db(), s=this.getState(); s.url=location.href.split('#')[0].split('?')[0]; s.votes=d.votes||{}; s.students=Object.values(d.students).map(x=>({id:x.id,name:x.name,done:x.done||0,balance:x.balance??START,savings:x.savings||0,total:x.total??START,last:x.last||'',avatar:x.avatar||null,ready:!!x.ready,badges:x.badges||[],log:x.log||{},tickets:x.tickets||0,lotteryDone:!!x.lotteryDone,updated:x.updated||0})); return s; },
   maybeDraw(d){ if(d.day<=d.lotteryDay || d.lottery) return; if(d.day<d.lotteryDay+3 && Object.values(d.students).some(x=>x.ready && !x.lotteryDone)) return; this.draw(d); },
@@ -727,9 +728,28 @@ function push(last){
   if(!S.id) return;
   const t=totals();
   if(last!==undefined) S.lastMsg=last;
-  S.rev=(S.rev||0)+1; saveLocal();   // eilės numeris: serveris nepriima senesnio išsaugojimo, atėjusio vėliau
+  S.rev=(S.rev||0)+1; S.unsaved=true; saveLocal();   // eilės numeris: serveris nepriima senesnio išsaugojimo, atėjusio vėliau
+  const sentRev=S.rev;
   api('save', S.id, {rev:S.rev, mgBest:S.mgBest||0, joy:joySummary(S.log).yes, name:S.name, field:S.field, ledger:S.ledger, log:S.log, badges:S.badges, tickets:S.tickets, lotteryDone:S.lotteryDone, lotterySeen:S.lotterySeen, lotteryClaimed:S.lotteryClaimed, everRed:S.everRed, avatar:S.avatar, choices:S.choices, skills:S.skills, ready:S.ready, intel:S.ready?S.skills.intel:0, done:S.done, balance:t.bal, savings:t.sv, total:t.total, income:t.inc, expense:t.exp, last:S.lastMsg||''})
-    .then(r=>{ if(r&&r.error){ toast(r.error); } }).catch(()=>toast('Nepavyko išsaugoti – patikrink interneto ryšį.'));
+    .then(r=>{
+      if(r&&r.error){ S.unsaved=false; saveLocal(); toast(r.error); return; }
+      if(r&&r.stale){ syncFromServer(r); return; }
+      if(S.rev===sentRev){ S.unsaved=false; saveLocal(); }
+    }).catch(()=>{ S.unsaved=true; saveLocal(); if(!push.warned){ push.warned=true; toast('Nepavyko išsaugoti – bandysime dar kartą, kai atsiras ryšys.'); } });
+}
+// Neišsaugotus duomenis siunčiame iš naujo (pvz., kai telefonas buvo be interneto ar serveris trumpam neatsakė).
+function retryUnsaved(){ if(S && S.id && S.unsaved && !retryUnsaved.busy){ retryUnsaved.busy=true; push(); setTimeout(()=>retryUnsaved.busy=false, 4000); } }
+// Kai tas pats mokinys žaidė kitame įrenginyje ar naršyklėje, serveryje esantys duomenys naujesni.
+// Paimame tą variantą, kuriame nužaista daugiau dienų, kad atsakymai nepasimestų.
+function syncFromServer(r){
+  const R=r&&r.restore; if(!R || !R.name) return;
+  const srvRev=Number(R.rev)||Number(r.rev)||0;
+  if((Number(R.done)||0) > (S.done||0) || ((Number(R.done)||0)===(S.done||0) && !!R.ready>=!!S.ready && srvRev>(S.rev||0))){
+    applyRestore(R); S.unsaved=false; saveLocal(); toast('Tavo žaidimas atnaujintas pagal naujausius išsaugotus duomenis.'); renderStudent();
+  } else { S.rev=Math.max(S.rev||0, srvRev); push(); }
+}
+function applyRestore(R){
+  Object.assign(S, {field:R.field||'', avatar:R.avatar||S.avatar, choices:R.choices||{}, skills:R.skills||S.skills, ready:!!R.ready, done:R.done||0, ledger:R.ledger||[], pending:null, log:R.log||{}, badges:R.badges||[], tickets:R.tickets||0, lotteryDone:!!R.lotteryDone, lotterySeen:!!R.lotterySeen, lotteryClaimed:!!R.lotteryClaimed, everRed:!!R.everRed, rev:Number(R.rev)||0, mgBest:Number(R.mgBest)||0, lastMsg:R.last||''});
 }
 
 function studentHeader(){
@@ -776,7 +796,7 @@ function renderJoin(){
       if(r.error){ toast(r.error); b.disabled=false; return; }
       S.id=r.id; S.gameId=r.gameId; S.name=$('#name').value.trim();
       const R=r.restore;
-      if(R && R.name){ Object.assign(S, {field:R.field||'', avatar:R.avatar||S.avatar, choices:R.choices||{}, skills:R.skills||S.skills, ready:!!R.ready, done:R.done||0, ledger:R.ledger||[], pending:null, log:R.log||{}, badges:R.badges||[], tickets:R.tickets||0, lotteryDone:!!R.lotteryDone, lotterySeen:!!R.lotterySeen, lotteryClaimed:!!R.lotteryClaimed, everRed:!!R.everRed, rev:Number(R.rev)||0, mgBest:Number(R.mgBest)||0, lastMsg:R.last||''});
+      if(R && R.name){ applyRestore(R);
         saveLocal(); toast('Sveiki sugrįžę! Tavo žaidimas atkurtas.'); renderStudent(); return; }
       push(); goS('avatar');
     }catch(e){ toast('Nepavyko prisijungti: '+e); b.disabled=false; }
@@ -1557,14 +1577,36 @@ function teacherFeed(d){
   if(L && !T.lotSeen){ T.lotSeen=true; const t = L.winnerId?`Loteriją laimėjo <b>${esc(L.winnerName)}</b>: <b class="mono">${eur(L.prize)}</b> (nupirkta ${L.tickets} bil. už ${eur(L.pot)})`:'Loterijos bilietų niekas nepirko.'; T.feed.unshift({t}); if(!first) toast(L.winnerId?`Loteriją laimėjo ${L.winnerName}: ${eur(L.prize)}!`:'Loterijos bilietų niekas nepirko.'); }
 }
 
-let lastTeacherJSON='';
-async function refreshTeacher(){ try{ const d=await api('teacherData',T.pin); const j=JSON.stringify(d); if(j!==lastTeacherJSON){ lastTeacherJSON=j; T.data=d; teacherFeed(d); renderTeacher(); } }catch(e){} }
-function pollTeacher(){ setInterval(refreshTeacher, ONLINE?4000:1500); }
+let lastTeacherJSON='', teacherOkAt=Date.now(), teacherFails=0;
+// Jei serveris kelis kartus iš eilės neatsako, mokytojas tai mato, o ne žiūri į pasenusius duomenis.
+function teacherSyncWarn(err){
+  let el=$('#syncWarn');
+  if(!el){ el=document.createElement('div'); el.id='syncWarn'; el.setAttribute('role','alert'); el.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;max-width:min(92vw,640px);background:#FF6B6B;color:#192D35;border:2px solid #192D35;box-shadow:4px 4px 0 #192D35;padding:10px 14px;font:600 15px/1.35 "Space Grotesk",system-ui,sans-serif'; document.body.appendChild(el); }
+  if(!err){ el.style.display='none'; return; }
+  const hm=new Date(teacherOkAt).toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'});
+  el.textContent=`Nepavyksta gauti naujų mokinių duomenų (paskutinį kartą pavyko ${hm}). Bandoma toliau… ${String(err).slice(0,160)}`;
+  el.style.display='block';
+}
+async function refreshTeacher(){
+  if(refreshTeacher.busy) return; refreshTeacher.busy=true;
+  try{ const d=await api('teacherData',T.pin); teacherOkAt=Date.now(); teacherFails=0; teacherSyncWarn(null); const j=JSON.stringify(d); if(j!==lastTeacherJSON){ lastTeacherJSON=j; T.data=d; teacherFeed(d); renderTeacher(); } }
+  catch(e){ if(++teacherFails>=2) teacherSyncWarn(e||'Serveris neatsako.'); }
+  finally{ refreshTeacher.busy=false; }
+}
+function pollTeacher(){
+  if(pollTeacher.on) return; pollTeacher.on=true;
+  setInterval(()=>{ if(!document.hidden) refreshTeacher(); }, ONLINE?5000:1500);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshTeacher(); });
+  window.addEventListener('online', refreshTeacher);
+}
 
 /* =========================================================
    PALEIDIMAS
    ========================================================= */
 async function pollStudent(){
+  if(document.hidden || pollStudent.busy) return;   // paslėptas skirtukas serverio neapkrauna
+  pollStudent.busy=true;
+  retryUnsaved();
   try{
     const st = await api('getState');
     const pk = x => JSON.stringify([x.poll, !!x.lottery]);
@@ -1575,6 +1617,7 @@ async function pollStudent(){
     checkLottery();
     if(changed && !S.pending) renderStudent(); else { studentHeader(); if(changed) addPoll(); }
   }catch(e){}
+  finally{ pollStudent.busy=false; }
 }
 
 (async function init(){ try{
@@ -1588,9 +1631,13 @@ async function pollStudent(){
   S = ls.get(SKEY, null) || freshStudent();
   try{ SERVER = await api('getState'); }catch(e){ window.__showErr('Žaidimo serveris grąžino klaidą: '+e); return; }
   if(S.gameId && SERVER.gameId && S.gameId!==SERVER.gameId){ S=freshStudent(); saveLocal(); }
+  // Patikriname, ar serveryje nėra naujesnių šio mokinio duomenų (pvz., žaidė kitu įrenginiu).
+  if(S.id && ONLINE){ try{ const r=await api('load', S.id); if(r && r.restore) syncFromServer(r); }catch(e){} }
   checkLottery();
   renderStudent();
-  setInterval(pollStudent, ONLINE?5000:1500);
+  setInterval(pollStudent, ONLINE?8000:1500);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) pollStudent(); });
+  window.addEventListener('online', ()=>{ retryUnsaved(); pollStudent(); });
   }catch(e){ window.__showErr((e&&e.stack)||e); }
 })();
 </script>

@@ -50,3 +50,4 @@ TinyURL nuorodą nukreipk į GitHub adresą. Jei TinyURL nuorodos keisti negali,
 - **„Nepavyko susisiekti su serveriu“**: patikrink, ar `config.js` adresas baigiasi `/exec`, ar diegime pasirinkta „Kas turi prieigą: Bet kas“ ir ar paskelbei naują versiją po `Code.gs` pakeitimo.
 - **Skyde rodo „Peržiūros režime PIN – 1234“**: `config.js` adresas tuščias arba failas neįkeltas. Tada žaidimas veikia tik vienoje naršyklėje.
 - **Peržiūra be serverio:** palik `config.js` tuščią ir atsidaryk `index.html` naršyklėje (mokytojui `#mokytojas`, PIN 1234). Tinka tik apžiūrėti.
+- **Mokytojo skyde rodomas raudonas užrašas „Nepavyksta gauti naujų mokinių duomenų“**: serveris neatsako. Dažniausia priežastis – išnaudota Google dienos riba (Apps Script → **Vykdymai** matysi klaidą „Service invoked too many times“). Įsitikink, kad paskelbta naujausia `Code.gs` versija: ji serverį apkrauna kelis šimtus kartų mažiau. Riba atsinaujina per parą.
